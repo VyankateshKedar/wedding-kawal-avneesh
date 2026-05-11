@@ -1,0 +1,7 @@
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:'Lato',sans-serif;background:#fff;color:#2a2a2a;overflow-x:hidden}
+input,select,textarea{font-family:'Lato',sans-serif}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#f9f0f0}
+::-webkit-scrollbar-thumb{background:#c9716b;border-radius:4px}
