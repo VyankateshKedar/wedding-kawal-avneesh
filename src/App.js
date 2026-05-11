@@ -1,1304 +1,1734 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
-/* ── palette ── */
-const RED   = "#c0392b";
-const REDD  = "#922b21";
+/* ─── FONTS & PALETTE ─── */
+const GV = "'Great Vibes', cursive";
+const PD = "'Playfair Display', serif";
+const CG = "'Cormorant Garamond', serif";
+const LT = "'Lato', sans-serif";
+const RED   = "#b5271b";
+const REDD  = "#8b1a10";
 const GOLD  = "#c9a227";
-const GOLDF = "#f5d16a";
-const GREEN = "#3d6b4f";
-const CREAM = "#fdf8f5";
-const MUTED = "#777";
-const TEXT  = "#1e1e1e";
+const GRN   = "#2d5016";
+const MUTED = "#666";
 
-const script   = { fontFamily:"'Great Vibes', cursive" };
-const serif    = { fontFamily:"'Cormorant Garamond', serif" };
-const playfair = { fontFamily:"'Playfair Display', serif" };
+/* ════════════════════════════════════════════════════
+   1. ENVELOPE COVER
+════════════════════════════════════════════════════ */
+function EnvelopeCover({ onOpen }) {
+  const [state, setState] = useState("idle"); // idle | opening | done
 
-/* ══════════════════════════════════════════════════════
-   ENVELOPE COVER
-══════════════════════════════════════════════════════ */
-function EnvelopeCover({ onReveal }) {
-  const [pressed, setPressed] = useState(false);
-
-  function tap() {
-    if (pressed) return;
-    setPressed(true);
-    setTimeout(onReveal, 600);
-  }
+  const tap = () => {
+    if (state !== "idle") return;
+    setState("opening");
+    setTimeout(() => { onOpen(); }, 900);
+  };
 
   return (
-    <div
-      onClick={tap}
-      style={{
-        position:"fixed", inset:0,
-        background: RED,
-        display:"flex", flexDirection:"column",
-        alignItems:"center", justifyContent:"center",
-        cursor:"pointer", userSelect:"none", overflow:"hidden",
-        transform: pressed ? "scale(0.96)" : "scale(1)",
-        transition: "transform 0.4s ease",
-        zIndex: 50,
-      }}
-    >
-      {/* ── gold foil lily-of-valley pattern ── */}
-      <svg style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:.22}} viewBox="0 0 480 850" preserveAspectRatio="xMidYMid slice">
-        {/* scallop top */}
-        {Array.from({length:15}).map((_,i)=>(
-          <circle key={`st${i}`} cx={16+i*32} cy={16} r={16} fill="none" stroke={GOLDF} strokeWidth="1.2"/>
-        ))}
-        {/* scallop bottom */}
-        {Array.from({length:15}).map((_,i)=>(
-          <circle key={`sb${i}`} cx={16+i*32} cy={834} r={16} fill="none" stroke={GOLDF} strokeWidth="1.2"/>
-        ))}
-        {/* lily stems */}
-        {[50,130,210,290,370,440].map((x,si)=>(
-          <g key={`ls${si}`} transform={`translate(${x},${si%2===0?0:40})`}>
-            <path d={`M0,0 Q${si%2===0?-25:25},180 ${si%2===0?15:-15},340`} fill="none" stroke={GOLDF} strokeWidth="1.3"/>
-            {[0,1,2,3,4].map(j=>(
-              <g key={j}>
-                <ellipse cx={si%2===0?(-8+j*7):(-14+j*7)} cy={55+j*54} rx="7" ry="13"
-                  fill="none" stroke={GOLDF} strokeWidth="0.9"
-                  transform={`rotate(${si%2===0?(-35+j*12):(35-j*12)} ${si%2===0?(-8+j*7):(-14+j*7)} ${55+j*54})`}/>
-                <circle cx={si%2===0?(-8+j*7):(-14+j*7)} cy={55+j*54} r="2.5" fill={GOLDF} opacity=".6"/>
+    <div onClick={tap} style={{
+      position:"fixed", inset:0, zIndex:100,
+      cursor:"pointer", userSelect:"none",
+      perspective:1200,
+      background:"#fff",
+    }}>
+      {/* ── white header strip ── */}
+      <div style={{
+        position:"absolute", top:0, left:0, right:0,
+        background:"#fff",
+        borderBottom:`3px solid ${RED}`,
+        padding:"10px 16px 8px",
+        zIndex:10, fontSize:12, fontFamily:CG,
+        color:"#333", lineHeight:1.6,
+      }}>
+        With love, the Muchal family invites you to celebrate<br/>
+        the wedding of <strong>Kawalpreet &amp; Avneesh</strong>
+      </div>
+
+      {/* ── envelope body ── */}
+      <div style={{
+        position:"absolute", top:42, left:0, right:0, bottom:0,
+        background:RED,
+        overflow:"hidden",
+      }}>
+        {/* dense lily-of-valley gold foil SVG */}
+        <svg style={{position:"absolute",inset:0,width:"100%",height:"100%"}}
+          viewBox="0 0 480 820" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          {/* ── top scallop border ── */}
+          {Array.from({length:17}).map((_,i)=>(
+            <circle key={`ts${i}`} cx={14+i*28} cy={14} r={14}
+              fill="none" stroke="#d4af37" strokeWidth="1.2" opacity=".7"/>
+          ))}
+          {/* ── bottom scallop ── */}
+          {Array.from({length:17}).map((_,i)=>(
+            <circle key={`bs${i}`} cx={14+i*28} cy={806} r={14}
+              fill="none" stroke="#d4af37" strokeWidth="1.2" opacity=".7"/>
+          ))}
+          {/* ── left scallop ── */}
+          {Array.from({length:30}).map((_,i)=>(
+            <circle key={`ls${i}`} cx={14} cy={14+i*28} r={14}
+              fill="none" stroke="#d4af37" strokeWidth="1.2" opacity=".7"/>
+          ))}
+          {/* ── right scallop ── */}
+          {Array.from({length:30}).map((_,i)=>(
+            <circle key={`rs${i}`} cx={466} cy={14+i*28} r={14}
+              fill="none" stroke="#d4af37" strokeWidth="1.2" opacity=".7"/>
+          ))}
+          {/* ── lily stems across full surface ── */}
+          {[
+            [30,0],[80,20],[130,0],[180,30],[230,0],[280,20],[330,0],[380,30],[440,0],
+            [55,80],[110,60],[165,90],[220,70],[275,90],[330,60],[390,80],[450,60],
+            [30,200],[90,180],[150,210],[210,190],[270,210],[330,185],[400,200],[455,180],
+            [40,360],[100,340],[160,370],[220,350],[280,370],[340,345],[410,360],[460,340],
+            [30,500],[90,480],[150,510],[210,490],[280,510],[340,485],[410,500],[455,480],
+            [50,640],[110,620],[170,650],[230,630],[290,650],[350,625],[420,640],[465,620],
+          ].map(([x,y],si)=>{
+            const flip = si%3===0?1:-1;
+            return (
+              <g key={`stem${si}`} transform={`translate(${x},${y})`} filter="url(#glow)">
+                <path d={`M0,0 C${flip*12},60 ${-flip*8},130 ${flip*6},200`}
+                  fill="none" stroke="#c9a227" strokeWidth="1.2" opacity=".65"/>
+                {[30,60,95,130,165].map((cy,j)=>{
+                  const cx = flip*(4+j*2.5);
+                  const rot = flip*(20+j*8);
+                  return (
+                    <g key={j} transform={`translate(${cx},${cy}) rotate(${rot})`}>
+                      <ellipse cx={0} cy={0} rx={4} ry={8}
+                        fill="none" stroke="#c9a227" strokeWidth="1" opacity=".6"/>
+                      <ellipse cx={flip*3} cy={-6} rx={2} ry={3}
+                        fill="#c9a227" opacity=".5"/>
+                      <circle cx={0} cy={8} r={2.5}
+                        fill="#c9a227" opacity=".55"/>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+          {/* ── decorative corner arches ── */}
+          {[
+            [50,50,0],[430,50,0],[50,770,180],[430,770,180]
+          ].map(([cx,cy,rot],i)=>(
+            <g key={`arch${i}`} transform={`translate(${cx},${cy}) rotate(${rot})`}>
+              {[0,15,30].map(r=>(
+                <path key={r} d={`M${-30+r},0 Q0,${-50+r*2} ${30-r},0`}
+                  fill="none" stroke="#c9a227" strokeWidth="1" opacity={.5-.1*r/15}/>
+              ))}
+              {[-18,-9,0,9,18].map((dx,fi)=>(
+                <g key={fi}>
+                  <ellipse cx={dx} cy={-38+Math.abs(dx)*0.4} rx={3} ry={5}
+                    fill="#c9a227" opacity=".5" transform={`rotate(${dx*2} ${dx} ${-38+Math.abs(dx)*0.4})`}/>
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+
+        {/* ── left flap ── */}
+        <div style={{
+          position:"absolute", top:0, left:0, bottom:0, width:"50%",
+          background:RED,
+          transformOrigin:"left center",
+          transform: state==="opening" ? "rotateY(-100deg)" : "rotateY(0deg)",
+          transition:"transform 0.85s cubic-bezier(.77,0,.18,1)",
+          zIndex:5,
+          overflow:"hidden",
+        }}>
+          <svg style={{position:"absolute",inset:0,width:"100%",height:"100%"}}
+            viewBox="0 0 240 820" preserveAspectRatio="xMidYMid slice">
+            {[20,70,140,220,320,430,560,670].map((y,i)=>(
+              <g key={i} transform={`translate(${60+i*20},${y})`}>
+                <path d={`M0,0 C${i%2===0?-10:10},50 ${i%2===0?8:-8},100 ${i%2===0?-6:6},150`}
+                  fill="none" stroke="#c9a227" strokeWidth="1.1" opacity=".55"/>
+                {[0,1,2,3].map(j=>(
+                  <ellipse key={j} cx={i%2===0?(-3+j*4):(3-j*4)} cy={30+j*38}
+                    rx={3.5} ry={7} fill="none" stroke="#c9a227" strokeWidth=".9" opacity=".5"
+                    transform={`rotate(${i%2===0?(15+j*10):(-15-j*10)} ${i%2===0?(-3+j*4):(3-j*4)} ${30+j*38})`}/>
+                ))}
               </g>
             ))}
-          </g>
-        ))}
-        {/* corner flowers */}
-        {[[20,40],[440,40],[20,810],[440,810]].map(([cx,cy],i)=>(
-          <g key={`cf${i}`} transform={`translate(${cx},${cy})`}>
-            {[0,60,120,180,240,300].map(a=>(
-              <ellipse key={a} cx={Math.cos(a*Math.PI/180)*12} cy={Math.sin(a*Math.PI/180)*12}
-                rx="6" ry="10" fill={GOLDF} opacity=".7"
-                transform={`rotate(${a} ${Math.cos(a*Math.PI/180)*12} ${Math.sin(a*Math.PI/180)*12})`}/>
-            ))}
-            <circle cx={0} cy={0} r="4" fill={GOLDF}/>
-          </g>
-        ))}
-      </svg>
-
-      {/* ── content ── */}
-      <div style={{position:"relative",zIndex:2,display:"flex",flexDirection:"column",alignItems:"center",gap:22}}>
-        {/* subtitle */}
-        <p style={{...serif, color:"rgba(255,255,255,.82)", fontSize:12.5, letterSpacing:.8, textAlign:"center", maxWidth:270, lineHeight:1.8}}>
-          With love, the Muchal family invites you<br/>to celebrate the wedding of<br/>Kawalpreet &amp; Avneesh
-        </p>
-
-        {/* wax seal */}
-        <div style={{position:"relative",width:130,height:130}}>
-          <svg viewBox="0 0 130 130" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>
-            {/* seal base */}
-            <circle cx="65" cy="65" r="62" fill={REDD}/>
-            {/* notched rim */}
-            {Array.from({length:24}).map((_,i)=>{
-              const a=i*15*Math.PI/180;
-              return <line key={i} x1={65+58*Math.cos(a)} y1={65+58*Math.sin(a)} x2={65+52*Math.cos(a)} y2={65+52*Math.sin(a)} stroke={GOLDF} strokeWidth="1.5"/>;
-            })}
-            <circle cx="65" cy="65" r="52" fill="none" stroke={GOLD} strokeWidth="1"/>
-            <circle cx="65" cy="65" r="46" fill="none" stroke={GOLD} strokeWidth=".5" opacity=".4"/>
-            {/* radial texture */}
-            {Array.from({length:16}).map((_,i)=>{
-              const a=i*22.5*Math.PI/180;
-              return <line key={i} x1="65" y1="65" x2={65+44*Math.cos(a)} y2={65+44*Math.sin(a)} stroke={GOLDF} strokeWidth=".5" opacity=".2"/>;
-            })}
+            <line x1="240" y1="0" x2="240" y2="820" stroke="#d4af37" strokeWidth="2"/>
           </svg>
-          <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
-            <span style={{...script, color:GOLDF, fontSize:40, lineHeight:1, textShadow:`0 0 12px ${GOLD}`}}>K&amp;A</span>
+        </div>
+
+        {/* ── right flap ── */}
+        <div style={{
+          position:"absolute", top:0, right:0, bottom:0, width:"50%",
+          background:RED,
+          transformOrigin:"right center",
+          transform: state==="opening" ? "rotateY(100deg)" : "rotateY(0deg)",
+          transition:"transform 0.85s cubic-bezier(.77,0,.18,1)",
+          zIndex:5,
+          overflow:"hidden",
+        }}>
+          <svg style={{position:"absolute",inset:0,width:"100%",height:"100%"}}
+            viewBox="0 0 240 820" preserveAspectRatio="xMidYMid slice">
+            {[40,110,200,310,420,540,640,750].map((y,i)=>(
+              <g key={i} transform={`translate(${180-i*15},${y})`}>
+                <path d={`M0,0 C${i%2===0?10:-10},55 ${i%2===0?-8:8},110 ${i%2===0?6:-6},160`}
+                  fill="none" stroke="#c9a227" strokeWidth="1.1" opacity=".55"/>
+                {[0,1,2,3].map(j=>(
+                  <ellipse key={j} cx={i%2===0?(3-j*4):(-3+j*4)} cy={32+j*40}
+                    rx={3.5} ry={7} fill="none" stroke="#c9a227" strokeWidth=".9" opacity=".5"
+                    transform={`rotate(${i%2===0?(-15-j*10):(15+j*10)} ${i%2===0?(3-j*4):(-3+j*4)} ${32+j*40})`}/>
+                ))}
+              </g>
+            ))}
+            <line x1="0" y1="0" x2="0" y2="820" stroke="#d4af37" strokeWidth="2"/>
+          </svg>
+        </div>
+
+        {/* ── wax seal + tap to reveal ── */}
+        <div style={{
+          position:"absolute", top:"28%", left:"50%",
+          transform:"translateX(-50%)",
+          zIndex:4, textAlign:"center",
+          opacity: state==="opening" ? 0 : 1,
+          transition:"opacity 0.3s",
+        }}>
+          {/* seal */}
+          <div style={{position:"relative",width:140,height:140,margin:"0 auto 16px"}}>
+            <svg viewBox="0 0 140 140" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>
+              {/* outer notched rim */}
+              <circle cx="70" cy="70" r="67" fill={REDD}/>
+              {Array.from({length:32}).map((_,i)=>{
+                const a=i*11.25*Math.PI/180;
+                return <line key={i}
+                  x1={70+63*Math.cos(a)} y1={70+63*Math.sin(a)}
+                  x2={70+56*Math.cos(a)} y2={70+56*Math.sin(a)}
+                  stroke="#d4af37" strokeWidth="2"/>;
+              })}
+              <circle cx="70" cy="70" r="56" fill={REDD}/>
+              <circle cx="70" cy="70" r="50" fill="none" stroke="#d4af37" strokeWidth="1.2"/>
+              <circle cx="70" cy="70" r="44" fill="none" stroke="#d4af37" strokeWidth=".5" opacity=".5"/>
+              {/* radial grooves */}
+              {Array.from({length:20}).map((_,i)=>{
+                const a=i*18*Math.PI/180;
+                return <line key={i} x1={70+44*Math.cos(a)} y1={70+44*Math.sin(a)}
+                  x2={70+24*Math.cos(a)} y2={70+24*Math.sin(a)}
+                  stroke="#d4af37" strokeWidth=".4" opacity=".25"/>;
+              })}
+              {/* subtle highlight */}
+              <ellipse cx="62" cy="58" rx="18" ry="12" fill="white" opacity=".05"
+                transform="rotate(-25 62 58)"/>
+            </svg>
+            <div style={{
+              position:"absolute",inset:0,
+              display:"flex",alignItems:"center",justifyContent:"center",
+            }}>
+              <span style={{
+                fontFamily:GV, color:"#f5d16a", fontSize:44, lineHeight:1,
+                textShadow:`0 0 16px ${GOLD}`,
+              }}>K&A</span>
+            </div>
+          </div>
+
+          {/* Tap to Reveal */}
+          <div style={{
+            display:"flex", alignItems:"center", gap:10, justifyContent:"center", marginBottom:20,
+          }}>
+            <div style={{width:30,height:1,background:"rgba(255,255,255,.4)"}}/>
+            <span style={{
+              fontFamily:CG, color:"rgba(255,255,255,.8)",
+              fontSize:12.5, letterSpacing:3, fontStyle:"italic",
+            }}>Tap to Reveal</span>
+            <div style={{width:30,height:1,background:"rgba(255,255,255,.4)"}}/>
           </div>
         </div>
 
-        {/* tap to reveal curved-style label */}
-        <div style={{display:"flex",alignItems:"center",gap:8}}>
-          <div style={{width:32,height:1,background:"rgba(255,255,255,.35)"}}/>
-          <p style={{...serif, color:"rgba(255,255,255,.7)", fontSize:12, letterSpacing:3, fontStyle:"italic"}}>Tap to Reveal</p>
-          <div style={{width:32,height:1,background:"rgba(255,255,255,.35)"}}/>
-        </div>
-
-        {/* Wedding Day banner */}
+        {/* ── Wedding Day bottom strip ── */}
         <div style={{
-          background:"rgba(255,255,255,.95)", borderRadius:6,
-          padding:"10px 32px",
-          boxShadow:"0 6px 24px rgba(0,0,0,.3)",
+          position:"absolute", bottom:0, left:0, right:0,
+          background:"#fff",
+          padding:"18px 0 16px",
+          textAlign:"center",
+          zIndex:4,
+          borderTop:`3px solid ${RED}`,
         }}>
-          <span style={{...script, color:REDD, fontSize:38}}>Wedding Day</span>
+          <span style={{fontFamily:GV,color:REDD,fontSize:46,lineHeight:1}}>Wedding Day</span>
         </div>
       </div>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
-   INNER CARD (brief white reveal before hero)
-══════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════
+   2. INNER CARD (shown briefly after envelope opens)
+════════════════════════════════════════════════════ */
 function InnerCard() {
   return (
     <div style={{
-      width:"100%", background:"#fff",
-      border:`10px solid ${RED}`,
+      width:"100%", minHeight:"92vh",
+      background:"#fff",
+      border:`8px solid ${RED}`,
       display:"flex", flexDirection:"column",
       alignItems:"center", justifyContent:"center",
-      padding:"48px 24px", gap:14, minHeight:"85vh",
+      padding:"48px 28px 40px", gap:10,
+      position:"relative",
     }}>
-      <p style={{...serif, fontSize:12.5, color:MUTED, letterSpacing:.8, textAlign:"center", lineHeight:1.8}}>
-        With love, the Muchal family invites you<br/>to celebrate the wedding of<br/>Kawalpreet &amp; Avneesh
+      {/* small family text */}
+      <p style={{
+        fontFamily:CG, fontSize:12, color:MUTED,
+        letterSpacing:.5, textAlign:"center", lineHeight:1.8, marginBottom:6,
+      }}>
+        With love, the Muchal family invites you<br/>
+        to celebrate the wedding of<br/>
+        <strong style={{color:"#333"}}>Kawalpreet &amp; Avneesh</strong>
       </p>
-      <div style={{width:50,height:1.5,background:RED,margin:"4px 0"}}/>
-      <h1 style={{...script, fontSize:62, color:TEXT, lineHeight:1.05, textAlign:"center"}}>
-        Kawalpreet<br/>&amp;<br/>Avneesh
+      <div style={{width:50,height:2,background:RED,margin:"4px 0"}}/>
+
+      {/* Names */}
+      <h1 style={{
+        fontFamily:GV, fontSize:66, color:"#1a1a1a",
+        lineHeight:1, textAlign:"center", marginTop:6,
+      }}>
+        Kawalpreet<br/>
+        <span style={{fontSize:52}}>&amp;</span><br/>
+        Avneesh
       </h1>
-      <p style={{...serif, fontSize:15, color:MUTED, letterSpacing:2.5}}>2026 · 06 · 10</p>
-      <span style={{...script, color:REDD, fontSize:36, marginTop:6}}>Wedding Day</span>
-      <p style={{fontSize:10.5, color:"#bbb", letterSpacing:2, marginTop:4, fontStyle:"italic"}}>
+
+      <p style={{
+        fontFamily:PD, fontSize:15, color:MUTED,
+        letterSpacing:2.5, marginTop:8,
+      }}>2026 · 06 · 10</p>
+
+      {/* Wedding Day script */}
+      <div style={{marginTop:10, textAlign:"center"}}>
+        <span style={{fontFamily:GV,color:REDD,fontSize:40}}>Wedding Day</span>
+      </div>
+
+      {/* bottom watermark */}
+      <p style={{
+        position:"absolute",bottom:16,left:20,
+        fontFamily:LT,fontSize:9,color:"#ccc",letterSpacing:1.5,
+      }}>
         #NeeSHKwalaLove
       </p>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
-   COUNTDOWN HOOK
-══════════════════════════════════════════════════════ */
-const WEDDING_DATE = new Date("2026-06-10T12:00:00");
+/* ════════════════════════════════════════════════════
+   3. COUNTDOWN HOOK
+════════════════════════════════════════════════════ */
+const WDATE = new Date("2026-06-10T12:00:00");
 function useCountdown() {
   const calc = () => {
-    const d = WEDDING_DATE - Date.now();
-    if (d <= 0) return { days:0, hours:0, mins:0, secs:0 };
+    const ms = WDATE - Date.now();
+    if (ms <= 0) return { d:0,h:0,m:0,s:0 };
     return {
-      days:  Math.floor(d/86400000),
-      hours: Math.floor((d%86400000)/3600000),
-      mins:  Math.floor((d%3600000)/60000),
-      secs:  Math.floor((d%60000)/1000),
+      d: Math.floor(ms/86400000),
+      h: Math.floor(ms%86400000/3600000),
+      m: Math.floor(ms%3600000/60000),
+      s: Math.floor(ms%60000/1000),
     };
   };
-  const [t, setT] = useState(calc);
-  useEffect(() => { const id = setInterval(()=>setT(calc()),1000); return()=>clearInterval(id); },[]);
+  const [t,setT]=useState(calc);
+  useEffect(()=>{const id=setInterval(()=>setT(calc()),1000);return()=>clearInterval(id);},[]);
   return t;
 }
 
-/* ══════════════════════════════════════════════════════
-   HERO SECTION
-══════════════════════════════════════════════════════ */
-function HeroSection() {
-  const { days, hours, mins, secs } = useCountdown();
+/* ════════════════════════════════════════════════════
+   4. HERO SECTION
+════════════════════════════════════════════════════ */
+function Hero() {
+  const {d,h,m,s} = useCountdown();
+  const pad = n => String(n).padStart(2,"0");
 
   return (
-    <div style={{position:"relative",overflow:"hidden"}}>
-      {/* ── floral banner ── */}
+    <div>
+      {/* ── rose photo strip ── */}
       <div style={{
-        width:"100%", height:72, overflow:"hidden",
-        background:"linear-gradient(90deg,#f9d7dc,#f0b8c2,#e89aaa,#f0b8c2,#f9d7dc)",
-        display:"flex", alignItems:"center", flexWrap:"wrap",
-        padding:"0 4px", gap:0,
+        width:"100%", height:68, overflow:"hidden", lineHeight:0,
+        background:"linear-gradient(90deg,#f8d7da,#f5c2cb,#eda0b0,#f5c2cb,#f8d7da)",
+        display:"flex", alignItems:"center",
+        flexWrap:"wrap", padding:"0 0",
+        fontSize:34, letterSpacing:-2,
       }}>
-        {Array.from({length:28}).map((_,i)=>(
-          <span key={i} style={{fontSize:22,lineHeight:1,filter:"saturate(1.1)",flexShrink:0}}>
+        {Array.from({length:18}).map((_,i)=>(
+          <span key={i} style={{display:"inline-block",filter:"saturate(1.15)"}}>
             {["🌹","🌸","🌺","🌼"][i%4]}
           </span>
         ))}
       </div>
 
-      {/* ── hero card with frosted glass ── */}
-      <div style={{
-        position:"relative",
-        background:"linear-gradient(160deg,#b8d8d4 0%,#a0c4c0 40%,#8fb8b4 100%)",
-        minHeight:"90vh", overflow:"hidden",
-      }}>
-        {/* Mughal palace illustration bg */}
-        <svg style={{position:"absolute",bottom:0,left:0,right:0,width:"100%",opacity:.55}} viewBox="0 0 480 280" preserveAspectRatio="xMidYMax slice">
-          {/* sky gradient */}
-          <defs>
-            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#b8d8d4" stopOpacity="0"/>
-              <stop offset="100%" stopColor="#7aadaa" stopOpacity=".6"/>
-            </linearGradient>
-            <linearGradient id="archG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#d4b896"/>
-              <stop offset="100%" stopColor="#b8956a"/>
-            </linearGradient>
-          </defs>
-          <rect width="480" height="280" fill="url(#skyG)"/>
-          {/* ground */}
-          <rect y="230" width="480" height="50" fill="#8db88a" opacity=".8"/>
-          {/* topiary bushes */}
-          {[30,90,350,410].map((x,i)=>(
+      {/* ── background ── */}
+      <div style={{position:"relative",overflow:"hidden",minHeight:"94vh"}}>
+        {/* Sky-garden background */}
+        <div style={{
+          position:"absolute",inset:0,
+          background:"linear-gradient(180deg, #a8c5c2 0%, #b4ceca 30%, #c0d8d4 55%, #8fb8a8 80%, #6a9e7e 100%)",
+        }}/>
+
+        {/* Mughal palace background SVG */}
+        <svg style={{position:"absolute",bottom:0,left:0,width:"100%",height:"65%",opacity:.6}}
+          viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice">
+          {/* garden grass */}
+          <rect y="240" width="480" height="80" fill="#5a8f60"/>
+          <rect y="260" width="480" height="60" fill="#4e7d54"/>
+          {/* garden path */}
+          <ellipse cx="240" cy="295" rx="80" ry="18" fill="#7aaa7a" opacity=".5"/>
+          {/* topiary left */}
+          {[20,60].map((x,i)=>(
             <g key={i}>
-              <rect x={x} y={210} width={32} height={22} fill="#5a8a56" rx={2}/>
-              <ellipse cx={x+16} cy={210} rx={22} ry={26} fill="#6a9e65"/>
-              <ellipse cx={x+16} cy={200} rx={15} ry={18} fill="#7ab875"/>
+              <rect x={x} y={215} width={26} height={25} fill="#3d6e3d" rx={2}/>
+              <ellipse cx={x+13} cy={214} rx={20} ry={24} fill="#4a8a4a"/>
+              <ellipse cx={x+13} cy={204} rx={13} ry={16} fill="#5aa05a"/>
+              <circle cx={x+13} cy={197} r={7} fill="#6ab56a"/>
             </g>
           ))}
-          {/* central Mughal arch palace */}
-          <rect x={160} y={100} width={160} height={140} fill="url(#archG)" opacity=".9"/>
+          {/* topiary right */}
+          {[394,432].map((x,i)=>(
+            <g key={i}>
+              <rect x={x} y={215} width={26} height={25} fill="#3d6e3d" rx={2}/>
+              <ellipse cx={x+13} cy={214} rx={20} ry={24} fill="#4a8a4a"/>
+              <ellipse cx={x+13} cy={204} rx={13} ry={16} fill="#5aa05a"/>
+              <circle cx={x+13} cy={197} r={7} fill="#6ab56a"/>
+            </g>
+          ))}
+          {/* CENTRAL PALACE */}
+          <rect x={130} y={80} width={220} height={185} fill="#ddd0b8" opacity=".95"/>
           {/* main dome */}
-          <ellipse cx={240} cy={100} rx={42} ry={36} fill="#c9a07a"/>
-          <ellipse cx={240} cy={100} rx={34} ry={28} fill="#d4ae8a"/>
-          {/* finial */}
-          <line x1={240} y1={64} x2={240} y2={82} stroke="#c9a227" strokeWidth="2"/>
-          <circle cx={240} cy={62} r={4} fill={GOLD}/>
+          <ellipse cx={240} cy={80} rx={72} ry={58} fill="#cfc0a0"/>
+          <ellipse cx={240} cy={80} rx={56} ry={44} fill="#ddd0b8"/>
+          <ellipse cx={240} cy={80} rx={40} ry={32} fill="#e8dbc5"/>
+          <line x1={240} y1={22} x2={240} y2={40} stroke="#c9a227" strokeWidth="3.5"/>
+          <circle cx={240} cy={20} r={8} fill="#c9a227"/>
+          <circle cx={240} cy={20} r={4} fill="#f5d16a"/>
           {/* side minarets */}
-          {[170,310].map((x,i)=>(
+          {[140,340].map((x,i)=>(
             <g key={i}>
-              <rect x={x-6} y={130} width={12} height={80} fill="#c9a27a"/>
-              <ellipse cx={x} cy={130} rx={9} ry={14} fill="#d4ae8a"/>
-              <line x1={x} y1={116} x2={x} y2={124} stroke={GOLD} strokeWidth="1.5"/>
-              <circle cx={x} cy={114} r={3} fill={GOLD}/>
+              <rect x={x-10} y={105} width={20} height={135} fill="#cfc0a0"/>
+              <ellipse cx={x} cy={105} rx={14} ry={20} fill="#ddd0b8"/>
+              <ellipse cx={x} cy={105} rx={8} ry={12} fill="#e8dbc5"/>
+              <line x1={x} y1={85} x2={x} y2={96} stroke="#c9a227" strokeWidth="2"/>
+              <circle cx={x} cy={83} r={5} fill="#c9a227"/>
             </g>
           ))}
-          {/* arched windows */}
-          {[180,220,260].map((x,i)=>(
+          {/* arched windows row */}
+          {[160,205,240,275,310].map((x,i)=>(
             <g key={i}>
-              <rect x={x} y={160} width={18} height={28} fill="rgba(0,0,0,.25)" rx={9} ry={9}/>
-              <path d={`M${x},169 Q${x+9},153 ${x+18},169`} fill="rgba(0,0,0,.3)"/>
+              <rect x={x-9} y={145} width={18} height={30} rx={9} fill="rgba(0,0,0,.22)"/>
+              <path d={`M${x-9},154 Q${x},138 ${x+9},154`} fill="rgba(0,0,0,.18)"/>
             </g>
           ))}
-          {/* foreground garden path */}
-          <ellipse cx={240} cy={248} rx={60} ry={10} fill="#7aad76" opacity=".6"/>
-          {/* couple silhouettes */}
-          <g transform="translate(215,190)">
-            <ellipse cx={10} cy={2} rx={8} ry={8} fill="#6b4226"/>
-            <rect x={4} y={10} width={12} height={30} fill="#8b5e3c" rx={3}/>
-            <rect x={2} y={40} width={5} height={20} fill="#7a4a28"/>
-            <rect x={9} y={40} width={5} height={20} fill="#7a4a28"/>
+          {/* grand entrance arch */}
+          <rect x={222} y={210} width={36} height={55} rx={18} fill="rgba(0,0,0,.2)"/>
+          {/* decorative arch bands */}
+          {[170,200,240,280,310].map((x,i)=>(
+            <path key={i} d={`M${x-18},145 Q${x},120 ${x+18},145`}
+              fill="none" stroke="#c9a227" strokeWidth="1.2" opacity=".5"/>
+          ))}
+          {/* ground level lattice */}
+          <rect x={130} y={245} width={220} height={20} fill="#c9baa0" opacity=".7"/>
+          {Array.from({length:11}).map((_,i)=>(
+            <rect key={i} x={138+i*20} y={247} width={10} height={16}
+              rx={5} fill="rgba(0,0,0,.15)"/>
+          ))}
+          {/* reflecting pool */}
+          <ellipse cx={240} cy={278} rx={100} ry={14} fill="#7ab8cc" opacity=".55"/>
+          {/* pool reflection shimmer */}
+          {[190,210,230,250,270,295].map((x,i)=>(
+            <line key={i} x1={x} y1={274} x2={x+4} y2={282}
+              stroke="white" strokeWidth=".8" opacity=".4"/>
+          ))}
+          {/* couple silhouettes at entrance */}
+          <g transform="translate(218,210)">
+            <circle cx={8} cy={3} r={7} fill="#5a3010"/>
+            <rect x={2} y={10} width={12} height={30} fill="#7a4820" rx={2}/>
+            <rect x={1} y={40} width={5} height={18} fill="#6a3810"/>
+            <rect x={8} y={40} width={5} height={18} fill="#6a3810"/>
           </g>
-          <g transform="translate(238,192)">
-            <ellipse cx={10} cy={2} rx={7} ry={7} fill="#2c1810"/>
-            <path d={`M3,10 Q10,14 17,10 L20,40 Q10,44 0,40 Z`} fill="#d4968a"/>
-            <ellipse cx={10} cy={44} rx={14} ry={6} fill="#c97878" opacity=".6"/>
+          <g transform="translate(236,213)">
+            <circle cx={8} cy={3} r={6} fill="#2a1010"/>
+            <path d="M0,9 Q8,13 16,9 L18,38 Q8,42 -2,38Z" fill="#9b4070" opacity=".9"/>
+            <ellipse cx={8} cy={40} rx={12} ry={5} fill="#7a3058" opacity=".6"/>
           </g>
-          {/* peacock */}
-          <g transform="translate(60,210)">
-            <ellipse cx={10} cy={8} rx={6} ry={8} fill="#2e7d6f"/>
-            <circle cx={10} cy={2} r={3} fill="#1a5e55"/>
-            {[0,30,330,60,300].map((a,i)=>(
-              <g key={i} transform={`rotate(${a} 10 28)`}>
-                <line x1={10} y1={16} x2={10} y2={36} stroke="#2e7d6f" strokeWidth="1.2"/>
-                <ellipse cx={10} cy={38} rx={4} ry={6} fill="#1a5e55" opacity=".8"/>
-                <circle cx={10} cy={36} r={2} fill={GOLD} opacity=".7"/>
+          {/* peacock right */}
+          <g transform="translate(380,200)">
+            <ellipse cx={10} cy={8} rx={7} ry={9} fill="#1a6060"/>
+            <circle cx={10} cy={1} r={3.5} fill="#0d4a4a"/>
+            <line x1={10} y1={4} x2={10} y2={1} stroke="#1a6060" strokeWidth="1"/>
+            {[0,25,335,50,310].map((a,i)=>(
+              <g key={i} transform={`rotate(${a} 10 26)`}>
+                <line x1={10} y1={17} x2={10} y2={38} stroke="#1a6060" strokeWidth="1.2"/>
+                <ellipse cx={10} cy={41} rx={5} ry={7} fill="#0d4a4a" opacity=".8"/>
+                <circle cx={10} cy={39} r={2.5} fill="#c9a227" opacity=".75"/>
               </g>
             ))}
           </g>
+          {/* small flowers on ground */}
+          {[80,110,145,330,370,400].map((x,i)=>(
+            <circle key={i} cx={x} cy={252} r={4}
+              fill={["#ff8a80","#f48fb1","#ffcc02","#80cbc4"][i%4]} opacity=".8"/>
+          ))}
         </svg>
 
-        {/* frosted glass card */}
+        {/* ── glass card ── */}
         <div style={{
-          position:"relative", zIndex:2,
-          margin:"32px 20px 0",
-          background:"rgba(255,255,255,.22)",
-          backdropFilter:"blur(10px)",
-          WebkitBackdropFilter:"blur(10px)",
-          borderRadius:20,
-          border:"1px solid rgba(255,255,255,.4)",
-          boxShadow:"0 8px 32px rgba(0,0,0,.12)",
-          padding:"36px 24px 28px",
+          position:"relative", zIndex:3,
+          margin:"28px 16px 0",
+          background:"rgba(255,255,255,.18)",
+          backdropFilter:"blur(14px)",
+          WebkitBackdropFilter:"blur(14px)",
+          borderRadius:18,
+          border:"1px solid rgba(255,255,255,.45)",
+          boxShadow:"0 10px 40px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.3)",
+          padding:"32px 20px 24px",
           textAlign:"center",
         }}>
+          {/* couple names */}
           <h1 style={{
-            ...script, color:"#fff",
-            fontSize:64, lineHeight:1.0,
-            textShadow:"0 2px 12px rgba(0,0,0,.18)",
+            fontFamily:GV, color:"#fff",
+            fontSize:68, lineHeight:.95,
+            textShadow:"0 3px 14px rgba(0,0,0,.2)",
+            marginBottom:2,
           }}>
             Kawalpreet<br/>
-            <span style={{fontSize:52}}>&amp;</span><br/>
+            <span style={{fontSize:54,lineHeight:1}}>&amp;</span><br/>
             Avneesh
           </h1>
+
+          {/* quote */}
           <p style={{
-            ...serif, color:"rgba(255,255,255,.9)",
-            fontSize:14, fontStyle:"italic", marginTop:14, lineHeight:1.7,
+            fontFamily:CG, color:"rgba(255,255,255,.92)",
+            fontSize:14.5, fontStyle:"italic",
+            lineHeight:1.6, marginTop:16,
           }}>
             "Together, we begin our forever."
           </p>
+
+          {/* date */}
           <p style={{
-            ...playfair, color:"rgba(255,255,255,.85)",
-            fontSize:13, marginTop:8, letterSpacing:1,
+            fontFamily:PD, color:"rgba(255,255,255,.88)",
+            fontSize:13.5, letterSpacing:1, marginTop:8,
           }}>
             Wednesday, 10th June 2026
           </p>
 
-          {/* countdown grid */}
+          {/* countdown */}
           <div style={{
             display:"grid", gridTemplateColumns:"1fr 1fr",
-            gap:"10px 18px", marginTop:22,
+            gap:"12px 24px", marginTop:22,
           }}>
-            {[
-              {val:days,  label:"Days"},
-              {val:hours, label:"Hours"},
-              {val:mins,  label:"Minutes"},
-              {val:secs,  label:"Seconds"},
-            ].map(({val,label})=>(
-              <div key={label} style={{textAlign:"center"}}>
+            {[{v:pad(d),l:"Days"},{v:pad(h),l:"Hours"},{v:pad(m),l:"Minutes"},{v:pad(s),l:"Seconds"}].map(({v,l})=>(
+              <div key={l}>
                 <div style={{
-                  ...playfair, fontSize:42, fontWeight:700,
-                  color:GREEN,
-                  textShadow:"0 2px 6px rgba(0,0,0,.15)",
-                }}>
-                  {String(val).padStart(2,"0")}
-                </div>
+                  fontFamily:PD, fontSize:48, fontWeight:700,
+                  color:GRN, lineHeight:1,
+                  textShadow:"0 2px 8px rgba(0,0,0,.12)",
+                }}>{v}</div>
                 <div style={{
-                  fontSize:11, letterSpacing:2,
-                  color:"rgba(255,255,255,.85)", fontWeight:300, marginTop:-4,
-                }}>
-                  {label}
-                </div>
+                  fontFamily:LT, fontSize:10, letterSpacing:2.5,
+                  color:"rgba(255,255,255,.85)", fontWeight:300,
+                  marginTop:-2, textTransform:"uppercase",
+                }}>{l}</div>
               </div>
             ))}
           </div>
 
-          {/* scroll button */}
-          <div style={{marginTop:20}}>
-            <a href="#moments" style={{
-              display:"inline-flex", flexDirection:"column",
-              alignItems:"center", gap:4,
-              color:"rgba(255,255,255,.75)", textDecoration:"none",
-              fontSize:11, letterSpacing:2,
-            }}>
-              <span>Scroll</span>
-              <span style={{fontSize:18, animation:"bounce 1.6s ease-in-out infinite"}}>↓</span>
-            </a>
-          </div>
+          {/* scroll cta */}
+          <a href="#moments" style={{
+            display:"inline-flex",flexDirection:"column",alignItems:"center",
+            gap:2,marginTop:20,color:"rgba(255,255,255,.75)",
+            textDecoration:"none",fontFamily:LT,fontSize:11,letterSpacing:2,
+          }}>
+            <span>Scroll</span>
+            <span style={{fontSize:20,animation:"bounce 1.8s ease-in-out infinite"}}>↓</span>
+          </a>
         </div>
-        <div style={{height:240}}/>
+        <div style={{height:260}}/>
       </div>
-
-      <style>{`@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}`}</style>
+      <style>{`@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}`}</style>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
-   PHOTO GALLERY CAROUSEL
-══════════════════════════════════════════════════════ */
-const PHOTOS = [
+/* ════════════════════════════════════════════════════
+   5. GALLERY
+════════════════════════════════════════════════════ */
+const SLIDES = [
   {
-    id:0,
-    label:"Sacred Journey",
-    bg:"linear-gradient(135deg,#f4a261,#e76f51,#264653)",
-    svg: (
-      <svg viewBox="0 0 320 220" style={{width:"100%",height:"100%"}}>
+    caption:"A Moment in Our Story",
+    bg: (
+      <svg viewBox="0 0 400 280" style={{width:"100%",height:"100%",display:"block"}}>
         <defs>
-          <linearGradient id="g0a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#87CEEB"/><stop offset="100%" stopColor="#4a90d9"/></linearGradient>
-          <linearGradient id="g0b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c9956b"/><stop offset="100%" stopColor="#a0724a"/></linearGradient>
-        </defs>
-        <rect width="320" height="220" fill="url(#g0a)"/>
-        <rect y="160" width="320" height="60" fill="#5a8a4a"/>
-        {/* Cathedral */}
-        <rect x="100" y="60" width="120" height="110" fill="url(#g0b)"/>
-        <polygon points="160,10 100,60 220,60" fill="#b8845a"/>
-        <circle cx="160" cy="55" r="18" fill="url(#g0a)"/>
-        {[120,160,200].map((x,i)=><rect key={i} x={x-8} y={100} width={16} height={40} rx={8} fill="rgba(0,0,0,.25)"/>)}
-        {/* Twin towers */}
-        {[105,215].map((x,i)=>(
-          <g key={i}>
-            <rect x={x-10} y={70} width={20} height={80} fill="#c08a60"/>
-            <polygon points={`${x-10},70 ${x+10},70 ${x},45`} fill="#b07550"/>
-            <circle cx={x} cy={43} r={3} fill={GOLD}/>
-          </g>
-        ))}
-        {/* couple */}
-        <g transform="translate(138,148)">
-          <circle cx={8} cy={4} r={7} fill="#2c4a7c"/>
-          <rect x={2} y={11} width={12} height={22} fill="#2c4a7c" rx={3}/>
-        </g>
-        <g transform="translate(158,150)">
-          <circle cx={8} cy={4} r={6} fill="#1e1e1e"/>
-          <path d="M0,10 Q8,14 16,10 L18,32 Q8,36 -2,32 Z" fill="#fff" opacity=".9"/>
-        </g>
-        {/* trees */}
-        {[40,60,240,265].map((x,i)=>(
-          <g key={i}><rect x={x-3} y={130} width={6} height={40} fill="#5a6a3a"/><ellipse cx={x} cy={128} rx={18} ry={24} fill="#6a8a4a"/></g>
-        ))}
-      </svg>
-    ),
-  },
-  {
-    id:1,
-    label:"Our Forever",
-    bg:"linear-gradient(135deg,#ff7043,#ff8f00,#e53935)",
-    svg: (
-      <svg viewBox="0 0 320 220" style={{width:"100%",height:"100%"}}>
-        <defs>
-          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ff6b35"/>
-            <stop offset="50%" stopColor="#ff8c42"/>
-            <stop offset="100%" stopColor="#1a1a2e"/>
+          <linearGradient id="s1sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#5bb8f0"/><stop offset="100%" stopColor="#38a0d8"/>
+          </linearGradient>
+          <linearGradient id="s1stone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#d4956a"/><stop offset="100%" stopColor="#b87848"/>
           </linearGradient>
         </defs>
-        <rect width="320" height="220" fill="url(#g1)"/>
-        {/* sun glow */}
-        <circle cx="160" cy="110" r="55" fill="#ffb347" opacity=".5"/>
-        <circle cx="160" cy="110" r="38" fill="#ffd700" opacity=".4"/>
-        {/* harbour bridge silhouette */}
-        <path d="M0,140 Q80,80 160,120 Q240,80 320,140 L320,220 L0,220Z" fill="#1a1a2e" opacity=".85"/>
-        <path d="M60,140 Q160,70 260,140" fill="none" stroke="#333" strokeWidth="6"/>
-        {/* bridge cables */}
-        {Array.from({length:8}).map((_,i)=>(
-          <line key={i} x1={60+i*28} y1={140} x2={160} y2={78} stroke="#444" strokeWidth="1.2" opacity=".7"/>
+        <rect width="400" height="280" fill="url(#s1sky)"/>
+        {/* ground */}
+        <rect y="218" width="400" height="62" fill="#8cb878"/>
+        <rect y="234" width="400" height="46" fill="#78a85e"/>
+        {/* gothic cathedral main */}
+        <rect x="104" y="50" width="192" height="190" fill="url(#s1stone)"/>
+        {/* rose window */}
+        <circle cx="200" cy="88" r="28" fill="none" stroke="#b06840" strokeWidth="3"/>
+        <circle cx="200" cy="88" r="18" fill="rgba(200,150,100,.25)"/>
+        {[0,30,60,90,120,150].map(a=>(
+          <line key={a} x1={200} y1={88}
+            x2={200+26*Math.cos(a*Math.PI/180)} y2={88+26*Math.sin(a*Math.PI/180)}
+            stroke="#b06840" strokeWidth="1.5"/>
         ))}
-        {Array.from({length:8}).map((_,i)=>(
-          <line key={i} x1={260-i*28} y1={140} x2={160} y2={78} stroke="#444" strokeWidth="1.2" opacity=".7"/>
-        ))}
-        {/* couple silhouette */}
-        <g transform="translate(140,100)">
-          <circle cx={10} cy={4} r={8} fill="#0d0d0d"/>
-          <rect x={4} y={12} width={12} height={30} fill="#0d0d0d" rx={2}/>
-          <circle cx={22} cy={4} r={7} fill="#0d0d0d"/>
-          <path d="M14,12 Q22,16 30,12 L32,42 Q22,46 12,42 Z" fill="#1a1a1a"/>
-        </g>
-        {/* stars */}
-        {[[20,20],[40,35],[280,18],[300,40],[100,15],[220,10]].map(([x,y],i)=>(
-          <circle key={i} cx={x} cy={y} r={1.5} fill="white" opacity=".8"/>
-        ))}
-        <text x="160" y="195" textAnchor="middle" fill="rgba(255,255,255,.7)" fontSize="11" fontFamily="'Great Vibes',cursive">Our Beautiful Sunset</text>
-      </svg>
-    ),
-  },
-  {
-    id:2,
-    label:"Gurudwara Blessings",
-    bg:"linear-gradient(135deg,#fffde7,#fff9c4,#f9a825)",
-    svg: (
-      <svg viewBox="0 0 320 220" style={{width:"100%",height:"100%"}}>
-        <defs>
-          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fff8e1"/>
-            <stop offset="100%" stopColor="#ffe082"/>
-          </linearGradient>
-        </defs>
-        <rect width="320" height="220" fill="url(#g2)"/>
-        {/* Gurudwara */}
-        <rect x="90" y="80" width="140" height="110" fill="#f5e6d0"/>
-        {/* Main dome */}
-        <ellipse cx="160" cy="80" rx="48" ry="40" fill="#e8d4b4"/>
-        <ellipse cx="160" cy="80" rx="36" ry="30" fill="#f0dfc4"/>
-        <line x1="160" y1="40" x2="160" y2="58" stroke={GOLD} strokeWidth="3"/>
-        <circle cx="160" cy="38" r="6" fill={GOLD}/>
-        {/* Nishan Sahib */}
-        <line x1="210" y1="50" x2="210" y2="130" stroke="#4a7a8a" strokeWidth="2.5"/>
-        <path d="M200,55 L220,65 L210,58Z" fill="#4a7a8a"/>
-        <circle cx="210" cy="52" r="4" fill={GOLD}/>
-        {/* side towers */}
-        {[105,215].map((x,i)=>(
+        {/* main arch */}
+        <path d="M148,240 L148,148 Q200,108 252,148 L252,240Z" fill="rgba(0,0,0,.3)"/>
+        {/* twin towers */}
+        {[108,280].map((x,i)=>(
           <g key={i}>
-            <rect x={x-9} y={90} width={18} height={70} fill="#e8d4b4"/>
-            <ellipse cx={x} cy={90} rx={12} ry={14} fill="#ead6b6"/>
-            <line x1={x} y1={76} x2={x} y2={84} stroke={GOLD} strokeWidth="1.5"/>
-            <circle cx={x} cy={74} r={3} fill={GOLD}/>
-          </g>
-        ))}
-        {/* arched entrance */}
-        <rect x="148" y="155" width="24" height="35" rx="12" fill="rgba(0,0,0,.18)"/>
-        {/* decorative arches */}
-        {[110,145,175,210].map((x,i)=>(
-          <path key={i} d={`M${x},130 Q${x+10},112 ${x+20},130`} fill="none" stroke={GOLD} strokeWidth="1.2"/>
-        ))}
-        {/* Ardas couple */}
-        <g transform="translate(125,155)" opacity=".9">
-          <circle cx={8} cy={3} r={6} fill="#8b2500"/>
-          <path d="M2,9 Q8,12 14,9 L15,35 Q8,38 1,35Z" fill="#dc143c" opacity=".8"/>
-        </g>
-        <g transform="translate(148,155)" opacity=".9">
-          <circle cx={8} cy={3} r={6} fill="#4a3000"/>
-          <rect x={2} y={9} width={12} height={26} fill="#8b6914" rx={2}/>
-        </g>
-        {/* sarovar */}
-        <ellipse cx="160" cy="205" rx="90" ry="12" fill="#7ab8d8" opacity=".5"/>
-        <text x="160" y="215" textAnchor="middle" fill={GOLD} fontSize="8" opacity=".8">✦ ੴ ✦</text>
-      </svg>
-    ),
-  },
-  {
-    id:3,
-    label:"Sangeet Night",
-    bg:"linear-gradient(135deg,#0d0d0d,#1a1a2e,#16213e)",
-    svg: (
-      <svg viewBox="0 0 320 220" style={{width:"100%",height:"100%"}}>
-        <defs>
-          <radialGradient id="g3" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#2d1b69"/>
-            <stop offset="100%" stopColor="#0d0d0d"/>
-          </radialGradient>
-        </defs>
-        <rect width="320" height="220" fill="url(#g3)"/>
-        {/* chandelier lights */}
-        {[80,160,240].map((x,i)=>(
-          <g key={i}>
-            <line x1={x} y1={0} x2={x} y2={30} stroke="#d4af37" strokeWidth="1.5"/>
-            <ellipse cx={x} cy={35} rx={20} ry={10} fill="#c9a227" opacity=".7"/>
-            {[-12,-6,0,6,12].map((dx,j)=>(
-              <g key={j}><line x1={x+dx} y1={35} x2={x+dx} y2={50+j*2} stroke="#d4af37" strokeWidth="0.8"/>
-              <circle cx={x+dx} cy={52+j*2} r={2} fill="#ffd700" opacity=".9"/></g>
+            <rect x={x-14} y={28} width={28} height={210} fill="url(#s1stone)"/>
+            <polygon points={`${x-14},28 ${x+14},28 ${x},0`} fill="#c07850"/>
+            <circle cx={x} cy={-2} r={4} fill="#c9a227"/>
+            {[60,100,148].map((y,j)=>(
+              <rect key={j} x={x-7} y={y} width={14} height={22} rx={7}
+                fill="rgba(100,180,255,.35)"/>
             ))}
           </g>
         ))}
-        {/* rose canopy */}
-        <rect width="320" height="25" fill="#1a3a1a" opacity=".8"/>
-        {[15,45,80,115,150,185,220,255,290].map((x,i)=>(
-          <text key={i} x={x} y={20} fontSize="14" fill={i%2===0?"#e74c3c":"#ff6b81"}>🌹</text>
+        {/* trees */}
+        {[35,68,310,348].map((x,i)=>(
+          <g key={i}>
+            <rect x={x-4} y={170} width={8} height={50} fill="#5a6a30"/>
+            <ellipse cx={x} cy={168} rx={22} ry={28} fill="#6a8a40"/>
+            <ellipse cx={x} cy={155} rx={15} ry={20} fill="#7aaa50"/>
+          </g>
         ))}
-        {/* dance floor */}
-        <rect y="165" width="320" height="55" fill="#0a0a1a"/>
-        {Array.from({length:5}).map((_,i)=>Array.from({length:7}).map((_,j)=>(
-          <rect key={`${i}${j}`} x={j*46} y={165+i*11} width={46} height={11}
-            fill={(i+j)%2===0?"rgba(255,255,255,.04)":"rgba(0,0,0,.3)"}/>
-        )))}
-        {/* gold arches */}
-        {[70,160,250].map((x,i)=>(
-          <path key={i} d={`M${x-40},220 Q${x},80 ${x+40},220`} fill="none" stroke={GOLD} strokeWidth="1.2" opacity=".5"/>
+        {/* flowers */}
+        {[85,110,290,315,340].map((x,i)=>(
+          <circle key={i} cx={x} cy={230} r={5}
+            fill={["#ff6b9d","#ffb347","#ff6b6b","#a8e6cf","#ffd93d"][i]} opacity=".9"/>
         ))}
-        {/* dancing couple */}
-        <g transform="translate(128,100)">
-          <circle cx={12} cy={6} r={9} fill="#1a1a1a"/>
-          <rect x={5} y={15} width={14} height={35} fill="#0d0d0d" rx={2}/>
-          <rect x={4} y={50} width={6} height={22} fill="#0d0d0d"/>
-          <rect x={12} y={50} width={6} height={22} fill="#0d0d0d"/>
-          <rect x={-2} y={18} width={8} height={26} fill="#0d0d0d" rx={2}/>
-          <rect x={18} y={20} width={8} height={24} fill="#0d0d0d" rx={2}/>
+        {/* COUPLE */}
+        <g transform="translate(172,188)">
+          {/* groom */}
+          <circle cx={12} cy={5} r={9} fill="#1e3a5f"/>
+          <rect x={5} y={14} width={14} height={36} fill="#2c4a7c" rx={2}/>
+          <rect x={4} y={50} width={6} height={20} fill="#1e3a5f"/>
+          <rect x={13} y={50} width={6} height={20} fill="#1e3a5f"/>
         </g>
-        <g transform="translate(160,104)">
-          <circle cx={10} cy={5} r={8} fill="#2c1810"/>
-          <path d="M-4,13 Q10,18 24,13 L28,60 Q10,66 -8,60 Z" fill="#d4af37" opacity=".85"/>
-          <path d="M-4,13 Q10,18 24,13 Q20,28 10,22 Q0,28 -4,13Z" fill="#e8c84a" opacity=".7"/>
-          <rect x={3} y={60} width={6} height={20} fill="#b8950a"/>
-          <rect x={11} y={60} width={6} height={20} fill="#b8950a"/>
-          {/* twirl arm */}
-          <line x1={24} y1={18} x2={44} y2={4} stroke="#d4af37" strokeWidth="2"/>
-          <circle cx={46} cy={3} r={3} fill={GOLD}/>
+        <g transform="translate(196,192)">
+          {/* bride */}
+          <circle cx={10} cy={4} r={8} fill="#2c1810"/>
+          <path d="M-2,12 Q10,17 22,12 L26,48 Q10,54 -6,48Z" fill="#fff" opacity=".92"/>
+          <ellipse cx={10} cy={52} rx={18} ry={8} fill="#fff" opacity=".6"/>
+          <rect x={4} y={48} width={5} height={22} fill="#e8e8e8"/>
+          <rect x={11} y={48} width={5} height={22} fill="#e8e8e8"/>
+        </g>
+        {/* palm tree */}
+        <g transform="translate(340,160)">
+          <rect x={-4} y={0} width={8} height={60} fill="#8b5e3c"/>
+          {[-50,-30,-10,10,30,50].map((a,i)=>(
+            <path key={i} d={`M0,0 Q${Math.cos(a*Math.PI/180)*35},${-Math.abs(Math.sin(a*Math.PI/180))*30} ${Math.cos(a*Math.PI/180)*55},${-Math.abs(Math.sin(a*Math.PI/180))*20}`}
+              fill="none" stroke="#4a7a2a" strokeWidth="3" strokeLinecap="round"/>
+          ))}
+        </g>
+        {/* clouds */}
+        {[[40,20,40],[120,12,50],[260,18,45],[360,10,38]].map(([x,y,w],i)=>(
+          <ellipse key={i} cx={x} cy={y} rx={w} ry={14} fill="white" opacity=".75"/>
+        ))}
+      </svg>
+    ),
+  },
+  {
+    caption:"A moment captured in time, forever in our hearts",
+    bg:(
+      <svg viewBox="0 0 400 280" style={{width:"100%",height:"100%",display:"block"}}>
+        <defs>
+          <linearGradient id="s2bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ff7c1e"/><stop offset="40%" stopColor="#ff9d44"/>
+            <stop offset="75%" stopColor="#e05020"/><stop offset="100%" stopColor="#0d0d1a"/>
+          </linearGradient>
+          <radialGradient id="s2sun" cx="48%" cy="42%" r="18%">
+            <stop offset="0%" stopColor="#ffe066"/><stop offset="100%" stopColor="#ff8c00" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="280" fill="url(#s2bg)"/>
+        <rect width="400" height="280" fill="url(#s2sun)"/>
+        {/* clouds */}
+        {[[50,28,55],[130,18,65],[290,22,60],[370,30,50]].map(([x,y,w],i)=>(
+          <ellipse key={i} cx={x} cy={y} rx={w} ry={16} fill="rgba(255,150,50,.4)"/>
+        ))}
+        {/* water */}
+        <rect y="200" width="400" height="80" fill="#0d1a30"/>
+        {/* water reflections */}
+        {[60,120,180,240,300,360].map((x,i)=>(
+          <path key={i} d={`M${x-20},210 Q${x},215 ${x+20},210`}
+            fill="none" stroke="rgba(255,120,40,.3)" strokeWidth="1.5"/>
+        ))}
+        {/* HARBOUR BRIDGE */}
+        <path d="M0,155 Q200,90 400,155" fill="none" stroke="#1a1a2e" strokeWidth="7"/>
+        <path d="M0,158 Q200,93 400,158" fill="none" stroke="#222" strokeWidth="3"/>
+        {/* bridge deck */}
+        <line x1="0" y1="175" x2="400" y2="175" stroke="#1a1a2e" strokeWidth="6"/>
+        {/* arch cables left */}
+        {Array.from({length:10}).map((_,i)=>(
+          <line key={i} x1={i*22} y1={175}
+            x2={200+(-100+i*10)} y2={96+i*3}
+            stroke="#222" strokeWidth="1.2" opacity=".7"/>
+        ))}
+        {/* arch cables right */}
+        {Array.from({length:10}).map((_,i)=>(
+          <line key={i} x1={400-i*22} y1={175}
+            x2={200+(100-i*10)} y2={96+i*3}
+            stroke="#222" strokeWidth="1.2" opacity=".7"/>
+        ))}
+        {/* bridge pillars */}
+        {[0,400].map((x,i)=>(
+          <rect key={i} x={x-5} y={90} width={10} height={90} fill="#1a1a2e"/>
+        ))}
+        {/* city silhouette */}
+        {[30,60,90,50,80,40,55,320,350,380,340,360,330].map((h,i)=>(
+          <rect key={i} x={10+i*10} y={175-h} width={9} height={h}
+            fill="#0d0d1a"/>
+        ))}
+        {/* COUPLE SILHOUETTE */}
+        <g transform="translate(168,138)">
+          <circle cx={12} cy={4} r={9} fill="#050508"/>
+          <rect x={5} y={13} width={14} height={34} fill="#050508" rx={2}/>
+          <rect x={4} y={47} width={6} height={20} fill="#050508"/>
+          <rect x={12} y={47} width={6} height={20} fill="#050508"/>
+          <line x1={5} y1={18} x2={-5} y2={34} stroke="#050508" strokeWidth="5" strokeLinecap="round"/>
+        </g>
+        <g transform="translate(188,143)">
+          <circle cx={10} cy={4} r={8} fill="#050508"/>
+          <path d="M0,12 Q10,16 20,12 L23,46 Q10,52 -3,46Z" fill="#050508"/>
+          <path d="M-3,46 Q10,60 23,46 Q30,72 10,82 Q-10,72 -3,46Z" fill="#050508"/>
+          <line x1={20} y1={16} x2={32} y2={8} stroke="#050508" strokeWidth="5" strokeLinecap="round"/>
         </g>
         {/* stars */}
-        {[[20,60],[290,45],[50,100],[275,110],[140,62],[200,55]].map(([x,y],i)=>(
-          <circle key={i} cx={x} cy={y} r={1.2} fill="white" opacity={.6+i*.05}/>
+        {[[25,30],[75,18],[155,28],[320,22],[375,35],[250,15],[310,40],[180,10]].map(([x,y],i)=>(
+          <circle key={i} cx={x} cy={y} r={1.8} fill="white" opacity={.5+.06*i}/>
         ))}
-        <text x="160" y="160" textAnchor="middle" fontFamily="'Great Vibes',cursive" fill={GOLD} fontSize="13">#NeeSHKwalaLove</text>
+      </svg>
+    ),
+  },
+  {
+    caption:"Bound by faith, together forever",
+    bg:(
+      <svg viewBox="0 0 400 280" style={{width:"100%",height:"100%",display:"block"}}>
+        <defs>
+          <linearGradient id="s3bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffe0b2"/><stop offset="100%" stopColor="#ffb74d"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="280" fill="url(#s3bg)"/>
+        {/* gurudwara scene daylight */}
+        <rect y="210" width="400" height="70" fill="#6aaa60"/>
+        <rect x="100" y="60" width="200" height="170" fill="#f5ead5"/>
+        {/* dome */}
+        <ellipse cx="200" cy="60" rx="65" ry="52" fill="#e8d8b8"/>
+        <ellipse cx="200" cy="60" rx="50" ry="40" fill="#f0e4c8"/>
+        <ellipse cx="200" cy="60" rx="34" ry="27" fill="#f8f0d8"/>
+        <line x1="200" y1="8" x2="200" y2="26" stroke="#c9a227" strokeWidth="4"/>
+        <circle cx="200" cy="6" r="8" fill="#c9a227"/>
+        <circle cx="200" cy="6" r="4" fill="#f5d16a"/>
+        {/* nishan sahib */}
+        <line x1="270" y1="25" x2="270" y2="145" stroke="#4a7a9a" strokeWidth="3.5"/>
+        <path d="M258,30 L282,42 L270,33Z" fill="#4a7a9a"/>
+        <circle cx="270" cy="24" r="6" fill="#c9a227"/>
+        {/* side towers */}
+        {[115,285].map((x,i)=>(
+          <g key={i}>
+            <rect x={x-13} y={85} width={26} height={98} fill="#e8d8b8"/>
+            <ellipse cx={x} cy={85} rx={17} ry={21} fill="#f0e4c8"/>
+            <line x1={x} y1={64} x2={x} y2={76} stroke="#c9a227" strokeWidth="2.5"/>
+            <circle cx={x} cy={62} r={5} fill="#c9a227"/>
+          </g>
+        ))}
+        {/* windows */}
+        {[138,172,200,228,262].map((x,i)=>(
+          <rect key={i} x={x-9} y={128} width={18} height={30} rx={9} fill="rgba(0,0,0,.2)"/>
+        ))}
+        <rect x="185" y="185" width="30" height="45" rx="15" fill="rgba(0,0,0,.18)"/>
+        {/* arch decorations */}
+        {[145,180,200,220,255].map((x,i)=>(
+          <path key={i} d={`M${x-14},128 Q${x},110 ${x+14},128`}
+            fill="none" stroke="#c9a227" strokeWidth="1.2" opacity=".55"/>
+        ))}
+        {/* Ardas couple */}
+        <g transform="translate(156,192)">
+          <circle cx={9} cy={3} r={7} fill="#7a2000"/>
+          <path d="M2,10 Q9,14 16,10 L17,38 Q9,42 1,38Z" fill="#c0392b" opacity=".85"/>
+        </g>
+        <g transform="translate(180,193)">
+          <circle cx={9} cy={3} r={7} fill="#3a2800"/>
+          <rect x={2} y={10} width={14} height={28} fill="#6a4a10" rx={2}/>
+        </g>
+        {/* marigold garlands */}
+        <path d="M100,60 Q200,32 300,60" fill="none" stroke="#f5a623" strokeWidth="4.5" opacity=".75"/>
+        <path d="M100,68 Q200,40 300,68" fill="none" stroke="#ff8c00" strokeWidth="2" opacity=".5"/>
+        {/* lotus pond */}
+        <ellipse cx="200" cy="272" rx="120" ry="12" fill="#7ab8cc" opacity=".6"/>
+        {[140,165,190,215,240,265].map((x,i)=>(
+          <g key={i}>
+            <ellipse cx={x} cy={271} rx={8} ry={5} fill="#e8a0c0" opacity=".8"/>
+            <ellipse cx={x} cy={270} rx={5} ry={3} fill="#f0b8d0" opacity=".9"/>
+          </g>
+        ))}
+        {/* ik onkar in gold */}
+        <text x="200" y="50" textAnchor="middle" fill="#c9a227" fontSize="24" opacity=".6">ੴ</text>
+        {/* trees */}
+        {[28,55,330,360].map((x,i)=>(
+          <g key={i}>
+            <rect x={x-3} y={155} width={6} height={60} fill="#5a7a40"/>
+            <ellipse cx={x} cy={152} rx={20} ry={26} fill="#6a9a50"/>
+          </g>
+        ))}
+      </svg>
+    ),
+  },
+  {
+    caption:"Dancing into forever",
+    bg:(
+      <svg viewBox="0 0 400 280" style={{width:"100%",height:"100%",display:"block"}}>
+        <defs>
+          <radialGradient id="s4bg" cx="50%" cy="35%" r="55%">
+            <stop offset="0%" stopColor="#2d0060"/><stop offset="100%" stopColor="#05000f"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="280" fill="url(#s4bg)"/>
+        {/* rose canopy */}
+        <rect width="400" height="30" fill="#0a2a0a" opacity=".95"/>
+        {Array.from({length:12}).map((_,i)=>(
+          <g key={i} transform={`translate(${10+i*33},2)`}>
+            <ellipse cx={6} cy={16} rx={6} ry={8} fill={i%2===0?"#b5271b":"#e74c3c"}/>
+            <circle cx={6} cy={8} r={5} fill={i%2===0?"#c0392b":"#ff6b81"}/>
+          </g>
+        ))}
+        {/* chandeliers */}
+        {[70,200,330].map((x,i)=>(
+          <g key={i}>
+            <line x1={x} y1={0} x2={x} y2={30} stroke="#c9a227" strokeWidth="2"/>
+            <ellipse cx={x} cy={38} rx={24} ry={10} fill="#c9a227" opacity=".7"/>
+            {[-16,-8,0,8,16].map((dx,j)=>(
+              <g key={j}>
+                <line x1={x+dx} y1={38} x2={x+dx} y2={56+j*1.5}
+                  stroke="#c9a227" strokeWidth=".8"/>
+                <ellipse cx={x+dx} cy={58+j*1.5} rx={3.5} ry={5.5}
+                  fill="#b8e4f0" opacity=".85"/>
+                <circle cx={x+dx} cy={56+j*1.5} r={1.8} fill="white" opacity=".5"/>
+              </g>
+            ))}
+          </g>
+        ))}
+        {/* beaded curtains */}
+        {[50,80,110,140,170,200,230,260,290,320,350].map((x,i)=>(
+          <line key={i} x1={x} y1={48} x2={x+5} y2={88}
+            stroke="#c9a227" strokeWidth=".8" opacity=".5"/>
+        ))}
+        {/* gold arch frames */}
+        {[70,200,330].map((x,i)=>(
+          <path d={`M${x-60},280 Q${x},100 ${x+60},280`}
+            fill="none" stroke="#c9a227" strokeWidth="1.5" opacity=".4"/>
+        ))}
+        {/* dance floor */}
+        <rect y="220" width="400" height="60" fill="#080012"/>
+        {Array.from({length:5}).map((_,r)=>Array.from({length:9}).map((_,c)=>(
+          <rect key={`${r}${c}`} x={c*45} y={220+r*12} width={45} height={12}
+            fill={(r+c)%2===0?"rgba(255,255,255,.04)":"rgba(0,0,0,.5)"}/>
+        )))}
+        {/* sparkles */}
+        {[[30,70],[370,65],[55,120],[345,115],[100,160],[300,155],[160,80],[240,75]].map(([x,y],i)=>(
+          <circle key={i} cx={x} cy={y} r={1.5} fill="white" opacity={.4+.07*i}/>
+        ))}
+        {/* DANCING COUPLE */}
+        <g transform="translate(150,120)">
+          {/* groom */}
+          <circle cx={14} cy={5} r={10} fill="#050508"/>
+          <rect x={6} y={15} width={16} height={40} fill="#050508" rx={2}/>
+          <rect x={5} y={55} width={7} height={24} fill="#050508"/>
+          <rect x={14} y={55} width={7} height={24} fill="#050508"/>
+          {/* bow tie */}
+          <path d="M8,18 L14,22 L8,26Z" fill="white" opacity=".6"/>
+          <path d="M20,18 L14,22 L20,26Z" fill="white" opacity=".6"/>
+          {/* arm up */}
+          <line x1={22} y1={22} x2={44} y2={6} stroke="#050508" strokeWidth="6" strokeLinecap="round"/>
+          <circle cx={46} cy={5} r={5} fill="#050508"/>
+        </g>
+        <g transform="translate(192,126)">
+          {/* bride lehenga */}
+          <circle cx={10} cy={4} r={9} fill="#2c1a08"/>
+          <path d="M-4,13 Q10,18 24,13 L28,56 Q10,64 -8,56Z"
+            fill="#c9a227" opacity=".88"/>
+          <path d="M-4,13 Q10,18 24,13 Q18,28 10,22 Q2,28 -4,13Z"
+            fill="#f5d16a" opacity=".75"/>
+          {/* skirt flow */}
+          <path d="M-8,56 Q10,68 28,56 Q38,88 10,100 Q-18,88 -8,56Z"
+            fill="#c9a227" opacity=".7"/>
+          <rect x={4} y={56} width={6} height={30} fill="#a87e10"/>
+          <rect x={11} y={56} width={6} height={30} fill="#a87e10"/>
+        </g>
+        {/* hashtag */}
+        <text x="200" y="218" textAnchor="middle"
+          fontFamily="'Great Vibes',cursive" fill="#c9a227" fontSize="18" opacity=".8">
+          #NeeSHKwalaLove
+        </text>
+        {/* roses on sides */}
+        {[5,10,380,390].map((x,i)=>(
+          <g key={i}>
+            {[70,110,150,190].map((y,j)=>(
+              <circle key={j} cx={x} cy={y} r={8}
+                fill={j%2===0?"#b5271b":"#e74c3c"} opacity=".85"/>
+            ))}
+          </g>
+        ))}
       </svg>
     ),
   },
 ];
 
 function Gallery() {
-  const [idx, setIdx] = useState(0);
-  const startX = useRef(null);
-
-  const prev = () => setIdx(i => (i-1+PHOTOS.length)%PHOTOS.length);
-  const next = () => setIdx(i => (i+1)%PHOTOS.length);
+  const [idx,setIdx]=useState(0);
+  const startX=useRef(null);
+  const prev=()=>setIdx(i=>(i-1+SLIDES.length)%SLIDES.length);
+  const next=()=>setIdx(i=>(i+1)%SLIDES.length);
 
   return (
-    <div id="moments" style={{background:"#fff", padding:"48px 0 36px"}}>
+    <div id="moments" style={{background:"#fff",padding:"52px 0 40px"}}>
+      {/* heading */}
       <h2 style={{
-        ...script, fontSize:46, color:TEXT,
-        textAlign:"center", marginBottom:6,
+        fontFamily:GV, fontSize:50, color:"#1a1a1a",
+        textAlign:"center", marginBottom:10, lineHeight:1,
       }}>Our Beautiful Moments</h2>
-      <div style={{width:60,height:2,background:GREEN,margin:"0 auto 28px"}}/>
+      {/* green underline */}
+      <div style={{
+        width:80, height:2.5, background:GRN,
+        margin:"0 auto 28px",
+      }}/>
 
-      {/* slide */}
-      <div style={{position:"relative", overflow:"hidden", margin:"0 20px"}}>
+      {/* carousel */}
+      <div style={{position:"relative",margin:"0 18px"}}>
+        {/* progress indicator */}
+        <div style={{
+          display:"flex",alignItems:"center",gap:0,
+          marginBottom:10,
+        }}>
+          <div style={{
+            width:18,height:18,borderRadius:"50%",
+            background:GRN,flexShrink:0,
+          }}/>
+          <div style={{flex:1,height:2,background:"#e0e0e0"}}/>
+        </div>
+
+        {/* slide */}
         <div
           style={{
             borderRadius:16,overflow:"hidden",
-            boxShadow:"0 8px 32px rgba(0,0,0,.12)",
-            height:240, position:"relative",
+            boxShadow:"0 6px 28px rgba(0,0,0,.13)",
+            height:264,position:"relative",
+            border:"1px solid #f0f0f0",
             userSelect:"none",
           }}
-          onTouchStart={e=>startX.current=e.touches[0].clientX}
+          onTouchStart={e=>{startX.current=e.touches[0].clientX}}
           onTouchEnd={e=>{
             if(startX.current===null)return;
-            const d=startX.current-e.changedTouches[0].clientX;
-            if(Math.abs(d)>40){d>0?next():prev();}
+            if(startX.current-e.changedTouches[0].clientX>45)next();
+            else if(e.changedTouches[0].clientX-startX.current>45)prev();
             startX.current=null;
           }}
         >
-          {PHOTOS[idx].svg}
+          {SLIDES[idx].bg}
+          {/* peek of next */}
+          <div style={{
+            position:"absolute",top:0,right:-60,bottom:0,width:70,
+            opacity:.45,pointerEvents:"none",overflow:"hidden",
+            borderRadius:"0 16px 16px 0",
+          }}>
+            {SLIDES[(idx+1)%SLIDES.length].bg}
+          </div>
         </div>
-        {/* arrows */}
-        {["◀","▶"].map((ch,i)=>(
-          <button key={i} onClick={i===0?prev:next} style={{
-            position:"absolute", top:"50%", [i===0?"left":"right"]:6,
+
+        {/* nav arrows */}
+        {[{ch:"❮",fn:prev,side:"left"},{ch:"❯",fn:next,side:"right"}].map(({ch,fn,side})=>(
+          <button key={side} onClick={fn} style={{
+            position:"absolute",[side]:8,top:"50%",
             transform:"translateY(-50%)",
-            width:34,height:34,borderRadius:"50%",
-            background:"rgba(255,255,255,.85)",
-            border:"none",cursor:"pointer",
-            fontSize:14,color:TEXT,
-            boxShadow:"0 2px 8px rgba(0,0,0,.15)",
+            width:32,height:32,borderRadius:"50%",
+            background:"rgba(255,255,255,.9)",
+            border:"1px solid #e8e8e8",
+            cursor:"pointer",fontSize:13,color:"#333",
+            boxShadow:"0 2px 10px rgba(0,0,0,.12)",
             display:"flex",alignItems:"center",justifyContent:"center",
+            zIndex:5,
           }}>{ch}</button>
         ))}
-      </div>
 
-      {/* caption */}
-      <p style={{...serif,textAlign:"center",color:MUTED,fontSize:13,fontStyle:"italic",margin:"10px 20px 0"}}>
-        "{PHOTOS[idx].label}"
-      </p>
-
-      {/* dots */}
-      <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:12}}>
-        {PHOTOS.map((_,i)=>(
-          <div key={i} onClick={()=>setIdx(i)} style={{
-            width:i===idx?22:8, height:8, borderRadius:4,
-            background:i===idx?GREEN:"#ddd",
-            cursor:"pointer", transition:"all .3s",
-          }}/>
-        ))}
+        {/* side dot indicator */}
+        <div style={{
+          position:"absolute",right:-2,top:"50%",
+          transform:"translateY(-50%)",
+          display:"flex",flexDirection:"column",gap:6,
+        }}>
+          {SLIDES.map((_,i)=>(
+            <div key={i} onClick={()=>setIdx(i)} style={{
+              width:8,height:8,borderRadius:"50%",
+              background:i===idx?"#999":"#ccc",
+              cursor:"pointer",transition:"background .2s",
+            }}/>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
-   CELEBRATION SECTION HEADER
-══════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════
+   6. CELEBRATION HEADER
+════════════════════════════════════════════════════ */
 function CelebrationHeader() {
   return (
-    <div style={{
-      background: CREAM,
-      padding:"40px 28px 28px",
-      textAlign:"center",
-      borderTop:`3px solid ${RED}`,
-    }}>
-      {/* quote from gallery */}
+    <div style={{background:"#fff",padding:"8px 28px 40px",textAlign:"center"}}>
+      {/* quote */}
       <p style={{
-        ...serif, fontSize:14, color:MUTED, fontStyle:"italic",
-        lineHeight:1.7, marginBottom:28,
+        fontFamily:CG,fontSize:15,color:"#555",
+        fontStyle:"italic",lineHeight:1.7,marginBottom:32,
       }}>
         "A moment captured in time,<br/>forever in our hearts"
       </p>
-      <h2 style={{...script, fontSize:50, color:TEXT, lineHeight:1.1}}>
+      <h2 style={{
+        fontFamily:GV,fontSize:56,color:"#1a1a1a",lineHeight:1.05,
+        marginBottom:14,
+      }}>
         The Celebration<br/>Unfolds
       </h2>
-      <div style={{width:50,height:1.5,background:RED,margin:"12px auto 10px"}}/>
-      <p style={{...serif, fontSize:13.5, color:MUTED, lineHeight:1.7}}>
-        A day of sacred tradition and joyful celebration —<br/>
-        we invite you to share in our joy.
+      <div style={{width:56,height:1.5,background:"#ccc",margin:"0 auto 16px"}}/>
+      <p style={{
+        fontFamily:CG,fontSize:14,color:MUTED,lineHeight:1.8,
+      }}>
+        A day of sacred tradition and joyful<br/>
+        celebration, crafted with love for you<br/>
+        to share in our joy.
       </p>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
-   EVENT DAY CARD
-══════════════════════════════════════════════════════ */
-function EventCard({ dayNum, event }) {
-  const { title, day, date, month, year, times, venue, mapsUrl, illustration, venuePhoto } = event;
+/* ════════════════════════════════════════════════════
+   7. EVENT CARDS
+════════════════════════════════════════════════════ */
 
+/* Day 1 — Akhand Path illustration */
+const Day1Illus = (
+  <svg viewBox="0 0 400 320" style={{width:"100%",height:"100%",display:"block"}}>
+    <defs>
+      <linearGradient id="d1bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#0a1428"/><stop offset="60%" stopColor="#1a2a50"/><stop offset="100%" stopColor="#0d1a38"/>
+      </linearGradient>
+      <linearGradient id="d1gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#e8c87a"/><stop offset="100%" stopColor="#b8880a"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="320" fill="url(#d1bg)"/>
+    {/* stars */}
+    {[[20,18],[60,12],[110,22],[180,8],[250,16],[320,10],[370,20],[90,40],[200,35],[310,42],[150,55],[280,48]].map(([x,y],i)=>(
+      <circle key={i} cx={x} cy={y} r={1.5} fill="white" opacity={.4+.05*i}/>
+    ))}
+    {/* SAROVAR */}
+    <ellipse cx="200" cy="285" rx="170" ry="30" fill="#2a4a6a" opacity=".85"/>
+    <ellipse cx="200" cy="288" rx="145" ry="20" fill="#1a3a5a" opacity=".6"/>
+    {/* reflection streaks */}
+    {[100,140,180,200,220,260,300].map((x,i)=>(
+      <line key={i} x1={x} y1={278} x2={x+5} y2={296}
+        stroke="rgba(255,200,100,.25)" strokeWidth="1.2"/>
+    ))}
+    {/* GURUDWARA */}
+    <rect x="80" y="80" width="240" height="200" fill="#2a3860" opacity=".95"/>
+    {/* main dome – lit gold */}
+    <ellipse cx="200" cy="80" rx="82" ry="65" fill="#1e304a"/>
+    <ellipse cx="200" cy="80" rx="66" ry="52" fill="#2a3e5a"/>
+    <ellipse cx="200" cy="80" rx="50" ry="40" fill="#304868"/>
+    <ellipse cx="200" cy="80" rx="32" ry="26" fill="#3a5878"/>
+    <circle cx="200" cy="80" r="14" fill="#c9a227" opacity=".35"/>
+    <line x1="200" y1="15" x2="200" y2="34" stroke="url(#d1gold)" strokeWidth="4"/>
+    <circle cx="200" cy="13" r="9" fill="url(#d1gold)"/>
+    <circle cx="200" cy="13" r="5" fill="#f5e06a"/>
+    {/* lit windows */}
+    {[100,140,180,220,260,300].map((x,i)=>(
+      <rect key={i} x={x-9} y={165} width={18} height={30} rx={9}
+        fill={`rgba(245,200,80,${.3+.08*(i%3)})`}/>
+    ))}
+    {/* arched entrance */}
+    <rect x="184" y="225" width="32" height="55" rx="16" fill="rgba(255,200,80,.2)"/>
+    {/* side minarets */}
+    {[85,315].map((x,i)=>(
+      <g key={i}>
+        <rect x={x-12} y={110} width={24} height={165} fill="#1e2e48"/>
+        <ellipse cx={x} cy={110} rx={16} ry={22} fill="#2a3e5a"/>
+        <circle cx={x} cy={90} r={7} fill="#c9a227" opacity=".5"/>
+        <line x1={x} y1={88} x2={x} y2={98} stroke="url(#d1gold)" strokeWidth="2"/>
+        <circle cx={x} cy={86} r={5} fill="url(#d1gold)"/>
+        {[130,160,195].map((y,j)=>(
+          <rect key={j} x={x-6} y={y} width={12} height={20} rx={6}
+            fill="rgba(245,200,80,.3)"/>
+        ))}
+      </g>
+    ))}
+    {/* golden marigold garlands */}
+    <path d="M80,80 Q200,44 320,80" fill="none" stroke="#f5a623" strokeWidth="5" opacity=".8"/>
+    <path d="M80,88 Q200,52 320,88" fill="none" stroke="#ff8c00" strokeWidth="2.5" opacity=".5"/>
+    {Array.from({length:12}).map((_,i)=>(
+      <g key={i} transform={`translate(${88+i*20},${80-Math.sin(i*Math.PI/11)*20})`}>
+        <circle r={4} fill="#f5a623" opacity=".8"/>
+      </g>
+    ))}
+    {/* sky lanterns */}
+    {[[70,130],[120,110],[180,125],[250,105],[310,120],[360,135]].map(([x,y],i)=>(
+      <g key={i} transform={`translate(${x},${y})`}>
+        <ellipse cx={0} cy={0} rx={7} ry={10} fill="#f5a623" opacity=".65"/>
+        <ellipse cx={0} cy={-4} rx={5} ry={4} fill="#ffcc44" opacity=".6"/>
+        <line x1={0} y1={10} x2={0} y2={18} stroke="#f5a623" strokeWidth="1" opacity=".5"/>
+      </g>
+    ))}
+    {/* BRIDE & GROOM SIKH */}
+    <g transform="translate(172,220)">
+      {/* bride */}
+      <circle cx={10} cy={4} r={9} fill="#3a1808"/>
+      <path d="M1,13 Q10,17 19,13 L21,48 Q10,52 -1,48Z" fill="#8b1a1a" opacity=".9"/>
+      <path d="M-1,48 Q10,60 21,48 Q26,72 10,80 Q-6,72 -1,48Z" fill="#6a1010" opacity=".85"/>
+    </g>
+    <g transform="translate(200,222)">
+      {/* groom */}
+      <circle cx={10} cy={4} r={9} fill="#2c1808"/>
+      <rect x={3} y={13} width={14} height={35} fill="#3a2808" rx={2}/>
+      <rect x={2} y={48} width={6} height={20} fill="#2c2008"/>
+      <rect x={10} y={48} width={6} height={20} fill="#2c2008"/>
+    </g>
+    {/* IK ONKAR */}
+    <text x="200" y="70" textAnchor="middle" fill="#c9a227" fontSize="22" opacity=".55">ੴ</text>
+    {/* ambient glow at base */}
+    <ellipse cx="200" cy="280" rx="120" ry="12" fill="#c9a227" opacity=".12"/>
+  </svg>
+);
+
+/* Day 2 — Sangeet Night illustration */
+const Day2Illus = (
+  <svg viewBox="0 0 400 320" style={{width:"100%",height:"100%",display:"block"}}>
+    <defs>
+      <linearGradient id="d2bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#fffde8"/><stop offset="55%" stopColor="#fff3b0"/><stop offset="100%" stopColor="#ffc84a"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="320" fill="url(#d2bg)"/>
+    {/* sky with light haze */}
+    <rect width="400" height="160" fill="rgba(255,200,100,.18)"/>
+    {/* YELLOW/PINK HALDI ARCH */}
+    {/* marigold strings */}
+    {[40,80,120,160,200,240,280,320,360].map((x,i)=>(
+      <g key={i}>
+        <line x1={x} y1={0} x2={x} y2={38+Math.abs(Math.sin(i))*12}
+          stroke="#f5a623" strokeWidth="3.5" strokeLinecap="round"/>
+        {Array.from({length:4}).map((_,j)=>(
+          <circle key={j} cx={x} cy={8+j*10} r={3.5}
+            fill={j%2===0?"#f5a623":"#ff8c00"} opacity=".9"/>
+        ))}
+      </g>
+    ))}
+    {/* pink floral arch top */}
+    <path d="M80,40 Q200,0 320,40" fill="none" stroke="#f5a0b8" strokeWidth="6" opacity=".7"/>
+    <path d="M60,48 Q200,8 340,48" fill="none" stroke="#f580a0" strokeWidth="3" opacity=".5"/>
+    {/* arch flowers */}
+    {[80,120,160,200,240,280,320].map((x,i)=>(
+      <g key={i} transform={`translate(${x},${40-Math.sin((x-80)/240*Math.PI)*30})`}>
+        <circle r={8} fill="#f580a0" opacity=".75"/>
+        <circle r={5} fill="#f5a0c0" opacity=".9"/>
+        <circle r={2} fill="white" opacity=".8"/>
+      </g>
+    ))}
+    {/* HALDI MANDAP COLUMNS */}
+    {[70,330].map((x,i)=>(
+      <g key={i}>
+        <rect x={x-10} y={50} width={20} height={220} fill="#f5e0a0" opacity=".8" rx={4}/>
+        {Array.from({length:8}).map((_,j)=>(
+          <rect key={j} x={x-10} y={50+j*28} width={20} height={6}
+            fill="#f5a623" opacity=".5"/>
+        ))}
+      </g>
+    ))}
+    {/* MORE MARIGOLD STRINGS (hanging) */}
+    {[100,140,180,220,260,300].map((x,i)=>(
+      <g key={i}>
+        {Array.from({length:7}).map((_,j)=>(
+          <circle key={j} cx={x} cy={54+j*14} r={4}
+            fill={j%2===0?"#f5c520":"#f5a623"} opacity=".8"/>
+        ))}
+      </g>
+    ))}
+    {/* CENTRAL STAGE */}
+    <rect x="140" y="180" width="120" height="80" fill="#ffe8a0" opacity=".9" rx={4}/>
+    {/* PINK BACKDROP */}
+    <path d="M140,130 Q200,110 260,130 L260,185 Q200,170 140,185Z"
+      fill="#f5b0c0" opacity=".85"/>
+    {/* pool of haldi */}
+    <ellipse cx="200" cy="280" rx="80" ry="22" fill="#ffd700" opacity=".65"/>
+    <ellipse cx="200" cy="283" rx="60" ry="15" fill="#f5c000" opacity=".45"/>
+    {/* BRIDE HALDI */}
+    <g transform="translate(168,190)">
+      <circle cx={10} cy={4} r={9} fill="#3a1808"/>
+      <path d="M0,13 Q10,17 20,13 L22,45 Q10,50 -2,45Z" fill="#ffb347" opacity=".9"/>
+    </g>
+    {/* decorative marigold on ground */}
+    {[100,130,160,200,240,270,300].map((x,i)=>(
+      <g key={i} transform={`translate(${x},265)`}>
+        <circle r={6} fill="#f5c520" opacity=".7"/>
+        <circle r={3.5} fill="#f5a623" opacity=".9"/>
+      </g>
+    ))}
+    {/* diyas */}
+    {[85,150,250,315].map((x,i)=>(
+      <g key={i} transform={`translate(${x},270)`}>
+        <ellipse cx={0} cy={0} rx={7} ry={5} fill="#c9a227" opacity=".8"/>
+        <ellipse cx={0} cy={-3} rx={3} ry={4} fill="#ff8c00" opacity=".75"/>
+        <ellipse cx={0} cy={-5} rx={2} ry={3} fill="#ffcc44" opacity=".85"/>
+      </g>
+    ))}
+    {/* leaves & petals on ground */}
+    {[110,145,170,210,240,275,310].map((x,i)=>(
+      <ellipse key={i} cx={x} cy={295} rx={7} ry={4}
+        fill={["#6aaa50","#f580a0","#f5a623","#ff6b6b","#6aaa50","#f580a0","#f5c520"][i]}
+        opacity=".7" transform={`rotate(${i*25} ${x} 295)`}/>
+    ))}
+    {/* highlight glow */}
+    <ellipse cx="200" cy="160" rx="100" ry="50" fill="rgba(255,200,100,.12)"/>
+  </svg>
+);
+
+/* Day 3 — Anand Karaj night wedding */
+const Day3Illus = (
+  <svg viewBox="0 0 400 320" style={{width:"100%",height:"100%",display:"block"}}>
+    <defs>
+      <linearGradient id="d3bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#050d28"/><stop offset="55%" stopColor="#0d1e48"/><stop offset="100%" stopColor="#080f1e"/>
+      </linearGradient>
+      <linearGradient id="d3gd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#e8c87a"/><stop offset="100%" stopColor="#b8880a"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="320" fill="url(#d3bg)"/>
+    {/* stars */}
+    {[[15,15],[55,10],[100,20],[165,8],[230,14],[295,8],[355,18],[80,36],[190,30],[310,38],[140,50],[270,44],[40,60],[380,55]].map(([x,y],i)=>(
+      <circle key={i} cx={x} cy={y} r={1.5} fill="white" opacity={.35+.06*i}/>
+    ))}
+    {/* GOLDEN MARIGOLD TORANS at top */}
+    <path d="M0,0 Q200,-12 400,0" fill="none" stroke="#f5a623" strokeWidth="6" opacity=".75"/>
+    {Array.from({length:22}).map((_,i)=>(
+      <g key={i} transform={`translate(${10+i*18},${3-Math.sin(i*Math.PI/21)*6})`}>
+        <circle r={5} fill={i%2===0?"#f5a623":"#ff8c00"} opacity=".85"/>
+        <circle r={2.5} fill="#ffcc44" opacity=".7"/>
+      </g>
+    ))}
+    {/* CHANDELIERS */}
+    {[70,200,330].map((x,i)=>(
+      <g key={i}>
+        <line x1={x} y1={0} x2={x} y2={28} stroke="url(#d3gd)" strokeWidth="2"/>
+        <ellipse cx={x} cy={36} rx={26} ry={11} fill="#c9a227" opacity=".7"/>
+        {[-18,-9,0,9,18].map((dx,j)=>(
+          <g key={j}>
+            <line x1={x+dx} y1={36} x2={x+dx} y2={58+j*1.5} stroke="#c9a227" strokeWidth=".8"/>
+            <ellipse cx={x+dx} cy={61+j*1.5} rx={4} ry={6} fill="#aaddee" opacity=".8"/>
+            <circle cx={x+dx} cy={59+j*1.5} r={2} fill="white" opacity=".45"/>
+          </g>
+        ))}
+      </g>
+    ))}
+    {/* GOLDEN PALACE */}
+    <rect x="70" y="100" width="260" height="190" fill="#0d1e38" opacity=".95"/>
+    {/* main dome */}
+    <ellipse cx="200" cy="100" rx="85" ry="68" fill="#12244a"/>
+    <ellipse cx="200" cy="100" rx="68" ry="54" fill="#18305a"/>
+    <ellipse cx="200" cy="100" rx="50" ry="40" fill="#1e3a68"/>
+    <circle cx="200" cy="100" r="18" fill="#c9a227" opacity=".25"/>
+    <line x1="200" y1="32" x2="200" y2="50" stroke="url(#d3gd)" strokeWidth="4"/>
+    <circle cx="200" cy="30" r="9" fill="url(#d3gd)"/>
+    <circle cx="200" cy="30" r={5} fill="#f5e06a"/>
+    {/* glow around finial */}
+    <circle cx="200" cy="30" r="18" fill="#c9a227" opacity=".12"/>
+    {/* arch windows lit gold */}
+    {[90,128,166,200,234,272,310].map((x,i)=>(
+      <rect key={i} x={x-9} y={180} width={18} height={32} rx={9}
+        fill={`rgba(245,200,80,${.25+.08*(i%3)})`}/>
+    ))}
+    {/* grand entrance */}
+    <rect x="183" y="242" width="34" height="48" rx="17" fill="rgba(255,200,80,.22)"/>
+    {/* side minarets */}
+    {[75,325].map((x,i)=>(
+      <g key={i}>
+        <rect x={x-13} y={120} width={26} height={160} fill="#0d1a30"/>
+        <ellipse cx={x} cy={120} rx={17} ry={22} fill="#12244a"/>
+        <circle cx={x} cy={100} r={7} fill="#c9a227" opacity=".4"/>
+        <line x1={x} y1={98} x2={x} y2={108} stroke="url(#d3gd)" strokeWidth="2"/>
+        <circle cx={x} cy={96} r={4.5} fill="url(#d3gd)"/>
+        {[145,175,210].map((y,j)=>(
+          <rect key={j} x={x-7} y={y} width={14} height={22} rx={7}
+            fill="rgba(245,200,80,.28)"/>
+        ))}
+      </g>
+    ))}
+    {/* ILLUMINATED PATHWAY */}
+    <path d="M160,290 L200,200 L240,290Z" fill="rgba(245,200,80,.14)"/>
+    <path d="M150,320 L200,195 L250,320Z" fill="rgba(245,200,80,.08)"/>
+    {/* reflecting pool */}
+    <ellipse cx="200" cy="302" rx="130" ry="16" fill="#1a3a5a" opacity=".8"/>
+    {[140,165,195,205,235,260].map((x,i)=>(
+      <line key={i} x1={x} y1={298} x2={x+5} y2={308}
+        stroke="rgba(255,200,80,.2)" strokeWidth="1.2"/>
+    ))}
+    {/* BRIDE & GROOM — groom white, bride red */}
+    <g transform="translate(178,220)">
+      {/* BRIDE — red */}
+      <circle cx={10} cy={4} r={9} fill="#3a1010"/>
+      <path d="M1,13 Q10,17 19,13 L21,52 Q10,56 -1,52Z" fill="#c0392b" opacity=".92"/>
+      <path d="M-1,52 Q10,64 21,52 Q28,80 10,92 Q-8,80 -1,52Z" fill="#8b1a1a" opacity=".88"/>
+    </g>
+    <g transform="translate(208,223)">
+      {/* GROOM — white kurta */}
+      <circle cx={10} cy={4} r={9} fill="#2c1808"/>
+      <rect x={2} y={13} width={16} height={36} fill="rgba(255,255,255,.85)" rx={2}/>
+      <rect x={1} y={49} width={7} height={22} fill="rgba(255,255,255,.7)"/>
+      <rect x={10} y={49} width={7} height={22} fill="rgba(255,255,255,.7)"/>
+    </g>
+    {/* sky lanterns */}
+    {[[50,145],[100,120],[155,138],[260,118],[320,142],[370,130]].map(([x,y],i)=>(
+      <g key={i} transform={`translate(${x},${y})`}>
+        <ellipse cx={0} cy={0} rx={7} ry={11} fill="#f5a623" opacity=".6"/>
+        <ellipse cx={0} cy={-5} rx={5} ry={4} fill="#ffcc44" opacity=".55"/>
+        <line x1={0} y1={11} x2={0} y2={20} stroke="#f5a623" strokeWidth="1" opacity=".45"/>
+      </g>
+    ))}
+    {/* flowers on steps */}
+    {[110,140,170,200,230,260,290].map((x,i)=>(
+      <circle key={i} cx={x} cy={280} r={4}
+        fill={["#ff6b6b","#f5a623","#ffcc44","#ff8c00","#c0392b","#f5a623","#ff6b6b"][i]}
+        opacity=".8"/>
+    ))}
+    {/* ambient pool glow */}
+    <ellipse cx="200" cy="302" rx="100" ry="10" fill="#c9a227" opacity=".1"/>
+  </svg>
+);
+
+/* venue photo illustrations */
+const GurudwaraVenue = (
+  <svg viewBox="0 0 400 180" style={{width:"100%",height:"100%",display:"block"}}>
+    <defs>
+      <linearGradient id="gvbg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ddeeff"/><stop offset="100%" stopColor="#aaccee"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#gvbg)"/>
+    <rect y="140" width="400" height="40" fill="#5a8850"/>
+    <rect x="80" y="40" width="240" height="120" fill="#f0e8d8"/>
+    <ellipse cx="200" cy="40" rx="60" ry="48" fill="#e4d8c0"/>
+    <ellipse cx="200" cy="40" rx="46" ry="36" fill="#eedcc8"/>
+    <line x1="200" y1="-8" x2="200" y2="8" stroke="#c9a227" strokeWidth="4"/>
+    <circle cx="200" cy="-10" r="8" fill="#c9a227"/>
+    {[110,290].map((x,i)=>(
+      <g key={i}>
+        <rect x={x-10} y={60} width={20} height={90} fill="#e4d8c0"/>
+        <ellipse cx={x} cy={60} rx={14} ry={18} fill="#eedcc8"/>
+        <circle cx={x} cy={43} r={4} fill="#c9a227"/>
+      </g>
+    ))}
+    {[130,165,200,235,270].map((x,i)=>(
+      <rect key={i} x={x-8} y={105} width={16} height={26} rx={8} fill="rgba(0,0,0,.18)"/>
+    ))}
+    <rect x="184" y="130" width="32" height="30" rx="16" fill="rgba(0,0,0,.15)"/>
+    {[25,50,330,360].map((x,i)=>(
+      <g key={i}><rect x={x-3} y={100} width={6} height={45} fill="#5a7040"/>
+      <ellipse cx={x} cy={98} rx={18} ry={24} fill="#6a9050"/></g>
+    ))}
+    <ellipse cx="200" cy="170" rx="120" ry="10" fill="#7ab8cc" opacity=".45"/>
+  </svg>
+);
+
+const SangeetVenue = (
+  <svg viewBox="0 0 400 180" style={{width:"100%",height:"100%",display:"block"}}>
+    <defs>
+      <radialGradient id="svbg" cx="50%" cy="30%" r="55%">
+        <stop offset="0%" stopColor="#1a0050"/><stop offset="100%" stopColor="#04000e"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#svbg)"/>
+    {/* draping ceiling */}
+    {[0,80,160,240,320].map((x,i)=>(
+      <path key={i} d={`M${x},0 Q${x+40},60 ${x+80},0`}
+        fill={i%2===0?"#4a0080":"#6a0090"} opacity=".7"/>
+    ))}
+    {/* chandeliers */}
+    {[80,200,320].map((x,i)=>(
+      <g key={i}>
+        <circle cx={x} cy={30} r={16} fill="rgba(255,220,80,.5)"/>
+        <circle cx={x} cy={30} r={10} fill="rgba(255,240,120,.4)"/>
+        {[-10,-5,0,5,10].map((dx,j)=>(
+          <line key={j} x1={x+dx} y1={46} x2={x+dx} y2={62}
+            stroke="rgba(180,220,255,.7)" strokeWidth="1"/>
+        ))}
+      </g>
+    ))}
+    {/* round tables */}
+    {[60,145,240,330].map((x,i)=>(
+      <g key={i}>
+        <ellipse cx={x} cy={140} rx={28} ry={8} fill="#2a0040" opacity=".9"/>
+        <rect x={x-3} y={108} width={6} height={32} fill="#200030"/>
+        <ellipse cx={x} cy={105} rx={24} ry={6} fill="#360060" opacity=".8"/>
+      </g>
+    ))}
+    {/* purple/pink ambient glow */}
+    <ellipse cx="200" cy="80" rx="200" ry="70" fill="#c850c0" opacity=".08"/>
+    <ellipse cx="200" cy="80" rx="140" ry="50" fill="#8020d0" opacity=".07"/>
+    {/* fairy lights */}
+    {Array.from({length:20}).map((_,i)=>(
+      <circle key={i} cx={10+i*20} cy={12} r={3}
+        fill={i%3===0?"#ff80ff":i%3===1?"#80ffff":"#ffff80"} opacity=".85"/>
+    ))}
+  </svg>
+);
+
+const AnandKarajVenue = (
+  <svg viewBox="0 0 400 180" style={{width:"100%",height:"100%",display:"block"}}>
+    <defs>
+      <linearGradient id="avbg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#e8f0f8"/><stop offset="100%" stopColor="#c0d4e8"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#avbg)"/>
+    <rect y="138" width="400" height="42" fill="#6aaa60"/>
+    <rect x="76" y="30" width="248" height="130" fill="#f5ead8"/>
+    <ellipse cx="200" cy="30" rx="68" ry="54" fill="#e8d8b8"/>
+    <ellipse cx="200" cy="30" rx="52" ry="42" fill="#f0e4c8"/>
+    <line x1="200" y1="-24" x2="200" y2="-8" stroke="#c9a227" strokeWidth="4"/>
+    <circle cx="200" cy="-26" r="8" fill="#c9a227"/>
+    {[115,285].map((x,i)=>(
+      <g key={i}>
+        <rect x={x-11} y={55} width={22} height={105} fill="#e8d8b8"/>
+        <ellipse cx={x} cy={55} rx={15} ry={20} fill="#f0e4c8"/>
+        <circle cx={x} cy={36} r={5} fill="#c9a227"/>
+      </g>
+    ))}
+    {[130,165,200,235,270].map((x,i)=>(
+      <rect key={i} x={x-8} y={102} width={16} height={28} rx={8} fill="rgba(0,0,0,.18)"/>
+    ))}
+    <rect x="186" y="128} " width="28" height="32" rx="14" fill="rgba(0,0,0,.15)"/>
+    {[22,52,330,362].map((x,i)=>(
+      <g key={i}><rect x={x-3} y={95} width={6} height={48} fill="#5a7040"/>
+      <ellipse cx={x} cy={93} rx={20} ry={26} fill="#6a9050"/></g>
+    ))}
+    <ellipse cx="200" cy="172" rx="130" ry="12" fill="#7ab8cc" opacity=".45"/>
+    <text x="200" y="170" textAnchor="middle" fill="rgba(255,255,255,.6)" fontSize="10" fontFamily="'Lato',sans-serif" letterSpacing="1">HOLLYWOOD GURUDWARA · PUNE</text>
+  </svg>
+);
+
+const EVENTS = [
+  {
+    num:1,
+    illus: Day1Illus,
+    title:"Samapti Sri Akhand Path Sahib Ji",
+    day:"THURS", date:"04", month:"June", year:"2026",
+    times:["12:00 PM – 1:30 PM","(Followed by Preeti Bhoj)"],
+    venue:"Gurudwara Sri Guru Tegh Bahadur\nLangar Sahib, Chh. Sambhajinagar, A'bad",
+    venuePhoto: GurudwaraVenue,
+    maps:"https://maps.google.com/?q=Gurudwara+Sri+Guru+Tegh+Bahadur+Aurangabad",
+  },
+  {
+    num:2,
+    illus: Day2Illus,
+    title:"Sangeet Night",
+    day:"TUES", date:"09", month:"June", year:"2026",
+    times:["8:30 PM Onwards","(Followed by Cocktail & Dinner)"],
+    venue:"The Imperial Hall,\nCorinthians Club, Pune",
+    venuePhoto: SangeetVenue,
+    maps:"https://maps.google.com/?q=Corinthians+Club+Pune",
+  },
+  {
+    num:3,
+    illus: Day3Illus,
+    title:"Anand Karaj",
+    day:"WED", date:"10", month:"June", year:"2026",
+    times:["Baraat Swagat : 12:00 PM","Phere : Taaron Ki Chhaon Mein • 1:00 PM","(Followed by Lunch)"],
+    venue:"Gurudwara Guru Nanak Darbar Camp,\nPune (Hollywood Gurudwara)",
+    venuePhoto: AnandKarajVenue,
+    maps:"https://maps.google.com/?q=Gurudwara+Guru+Nanak+Darbar+Camp+Pune",
+  },
+];
+
+function EventCard({ ev }) {
   return (
-    <div style={{background:"#fff", padding:"36px 0 28px"}}>
-      {/* day label */}
+    <div style={{background:"#fff", padding:"32px 0 28px"}}>
+      {/* Day label */}
       <h3 style={{
-        ...script, fontSize:42, color:TEXT,
-        textAlign:"center", marginBottom:20,
-      }}>
-        Day {dayNum}
-      </h3>
+        fontFamily:PD, fontSize:38, fontStyle:"italic",
+        color:"#1a1a1a", textAlign:"center", marginBottom:18,
+      }}>Day {ev.num}</h3>
 
-      {/* illustrated event card */}
+      {/* illustration card */}
       <div style={{
-        margin:"0 20px",
-        borderRadius:16, overflow:"hidden",
-        boxShadow:"0 8px 28px rgba(0,0,0,.12)",
+        margin:"0 18px", borderRadius:14, overflow:"hidden",
+        boxShadow:"0 6px 28px rgba(0,0,0,.14)",
         position:"relative",
       }}>
-        {/* illustration */}
-        <div style={{height:300, position:"relative"}}>
-          {illustration}
-          {/* overlay text */}
+        <div style={{height:310, position:"relative"}}>
+          {ev.illus}
+          {/* text overlay */}
           <div style={{
             position:"absolute", inset:0,
-            background:"linear-gradient(to bottom, rgba(0,0,0,.08) 0%, rgba(0,0,0,.45) 100%)",
+            background:"linear-gradient(to bottom, rgba(0,0,0,.1) 0%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.55) 100%)",
           }}/>
+          {/* event name top */}
           <div style={{
-            position:"absolute", top:20, left:0, right:0,
-            textAlign:"center", padding:"0 16px",
+            position:"absolute", top:16, left:0, right:0,
+            textAlign:"center", padding:"0 14px",
           }}>
-            <h4 style={{...script, color:"#fff", fontSize:36, lineHeight:1.1,
-              textShadow:"0 2px 8px rgba(0,0,0,.5)"}}>
-              {title}
-            </h4>
+            <h4 style={{
+              fontFamily:GV, color:"#fff", fontSize:36, lineHeight:1.1,
+              textShadow:"0 2px 10px rgba(0,0,0,.5)",
+            }}>{ev.title}</h4>
           </div>
-          {/* date strip */}
+          {/* date & time at bottom */}
           <div style={{
             position:"absolute", bottom:0, left:0, right:0,
-            padding:"12px 20px",
-            background:"rgba(255,255,255,.12)", backdropFilter:"blur(6px)",
+            padding:"10px 18px 14px",
+            background:"rgba(0,0,0,.28)",
+            backdropFilter:"blur(6px)",
             WebkitBackdropFilter:"blur(6px)",
           }}>
-            <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:16,marginBottom:4}}>
-              <span style={{...playfair,color:"rgba(255,255,255,.85)",fontSize:12,letterSpacing:1}}>{day}</span>
-              <span style={{
-                ...playfair,color:"#fff",fontSize:42,fontWeight:700,lineHeight:1,
-                textShadow:"0 2px 6px rgba(0,0,0,.3)",
-              }}>{date}</span>
-              <span style={{...playfair,color:"rgba(255,255,255,.85)",fontSize:12,letterSpacing:1}}>{month}</span>
+            {/* date row */}
+            <div style={{
+              display:"flex", alignItems:"center",
+              justifyContent:"center", gap:14, marginBottom:4,
+            }}>
+              <span style={{fontFamily:PD,color:"rgba(255,255,255,.8)",fontSize:11,letterSpacing:1.5}}>{ev.day}</span>
+              <div style={{width:1,height:28,background:"rgba(255,255,255,.35)"}}/>
+              <span style={{fontFamily:PD,color:"#fff",fontSize:46,fontWeight:700,lineHeight:1,textShadow:"0 2px 6px rgba(0,0,0,.3)"}}>{ev.date}</span>
+              <div style={{width:1,height:28,background:"rgba(255,255,255,.35)"}}/>
+              <span style={{fontFamily:PD,color:"rgba(255,255,255,.8)",fontSize:11,letterSpacing:1.5}}>{ev.month}</span>
             </div>
-            <div style={{textAlign:"center"}}>
-              <div style={{height:1,background:"rgba(255,255,255,.35)",margin:"4px 0"}}/>
-              <span style={{...playfair,color:"rgba(255,255,255,.7)",fontSize:10,letterSpacing:1}}>{year}</span>
+            <div style={{textAlign:"center",marginBottom:4}}>
+              <div style={{height:.8,background:"rgba(255,255,255,.3)",margin:"3px 20px"}}/>
+              <span style={{fontFamily:LT,color:"rgba(255,255,255,.6)",fontSize:9,letterSpacing:2}}>{ev.year}</span>
             </div>
-            {times.map((t,i)=>(
-              <p key={i} style={{...serif,color:"#fff",fontSize:13.5,textAlign:"center",fontWeight:600,marginTop:4}}>
-                {t}
-              </p>
+            {ev.times.map((t,i)=>(
+              <p key={i} style={{
+                fontFamily:i===0?PD:CG,
+                color: i===0?"#fff":"rgba(255,255,255,.78)",
+                fontSize: i===0?13.5:12,
+                textAlign:"center", letterSpacing:.5,
+                fontWeight: i===0?600:400, marginTop:i===0?4:2,
+              }}>{t}</p>
             ))}
           </div>
         </div>
       </div>
 
-      {/* venue photo + info */}
-      {venuePhoto && (
-        <div style={{margin:"16px 20px 0",borderRadius:12,overflow:"hidden",height:160}}>
-          {venuePhoto}
-        </div>
-      )}
+      {/* venue photo */}
+      <div style={{
+        margin:"14px 18px 0",
+        borderRadius:12, overflow:"hidden",
+        height:158, border:"1px solid #f0f0f0",
+        boxShadow:"0 3px 12px rgba(0,0,0,.08)",
+      }}>
+        {ev.venuePhoto}
+      </div>
 
-      <div style={{textAlign:"center",padding:"14px 28px 0"}}>
-        <p style={{...script,fontSize:22,color:TEXT,lineHeight:1.5}}>{venue}</p>
-        <a href={mapsUrl} target="_blank" rel="noreferrer" style={{
-          display:"inline-block", marginTop:10,
-          border:`1px solid ${TEXT}`, borderRadius:999,
-          padding:"7px 24px",
-          ...serif, fontSize:13, color:TEXT, textDecoration:"none",
-          letterSpacing:.5,
+      {/* venue name & maps */}
+      <div style={{textAlign:"center",padding:"12px 28px 0"}}>
+        <p style={{
+          fontFamily:GV, fontSize:22, color:"#1a1a1a",
+          lineHeight:1.55, whiteSpace:"pre-line",
+        }}>{ev.venue}</p>
+        <a href={ev.maps} target="_blank" rel="noreferrer" style={{
+          display:"inline-block", marginTop:12,
+          border:"1.5px solid #2a2a2a", borderRadius:999,
+          padding:"8px 28px",
+          fontFamily:CG, fontSize:13.5, color:"#1a1a1a",
+          textDecoration:"none", letterSpacing:.8,
         }}>See on Maps</a>
       </div>
     </div>
   );
 }
 
-/* ── SVG illustrations ── */
-const AkhandPathIllus = (
-  <svg viewBox="0 0 400 300" style={{width:"100%",height:"100%"}}>
-    <defs>
-      <linearGradient id="apG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#e8f4f0"/><stop offset="100%" stopColor="#c8e8e0"/>
-      </linearGradient>
-    </defs>
-    <rect width="400" height="300" fill="url(#apG)"/>
-    {/* Gurudwara exterior daylight */}
-    <rect x="100" y="80" width="200" height="180" fill="#f5ead8"/>
-    {/* dome */}
-    <ellipse cx="200" cy="80" rx="60" ry="50" fill="#e8d8b8"/>
-    <ellipse cx="200" cy="80" rx="46" ry="38" fill="#f0e4c8"/>
-    <line x1="200" y1="30" x2="200" y2="48" stroke={GOLD} strokeWidth="3"/>
-    <circle cx="200" cy="28" r="7" fill={GOLD}/>
-    {/* Nishan Sahib flag */}
-    <line x1="270" y1="50" x2="270" y2="140" stroke="#5a8a9a" strokeWidth="3"/>
-    <path d="M258,54 L282,64 L270,56Z" fill="#5a8a9a"/>
-    <circle cx="270" cy="50" r="5" fill={GOLD}/>
-    {/* side towers */}
-    {[115,285].map((x,i)=>(
-      <g key={i}>
-        <rect x={x-12} y={100} width={24} height={90} fill="#e8d8b8"/>
-        <ellipse cx={x} cy={100} rx={16} ry={18} fill="#f0e4c8"/>
-        <line x1={x} y1={82} x2={x} y2={92} stroke={GOLD} strokeWidth="2"/>
-        <circle cx={x} cy={80} r={4} fill={GOLD}/>
-      </g>
-    ))}
-    {/* arched windows */}
-    {[145,195,245].map((x,i)=>(
-      <rect key={i} x={x} y={140} width={20} height={32} rx={10} fill="rgba(0,0,0,.15)"/>
-    ))}
-    {/* entrance */}
-    <rect x="183" y="210" width="34" height="50" rx="17" fill="rgba(0,0,0,.18)"/>
-    {/* Ardas couple silhouette */}
-    <g transform="translate(148,198)" opacity=".9">
-      <circle cx={10} cy={4} r={8} fill="#8b0000"/>
-      <path d="M2,12 Q10,15 18,12 L20,42 Q10,46 0,42Z" fill="#dc143c" opacity=".85"/>
-    </g>
-    <g transform="translate(176,198)" opacity=".9">
-      <circle cx={10} cy={4} r={8} fill="#2c4000"/>
-      <rect x={3} y={12} width={14} height={30} fill="#4a7c28" rx={2}/>
-    </g>
-    {/* lotus pond */}
-    <ellipse cx="200" cy="285" rx="110" ry="14" fill="#7ab8cc" opacity=".6"/>
-    {[140,165,190,215,240].map((x,i)=>(
-      <g key={i}><ellipse cx={x} cy={284} rx={8} ry={5} fill="#de8aaa" opacity=".7"/>
-      <ellipse cx={x} cy={283} rx={5} ry={3} fill="#f0b0c8" opacity=".8"/></g>
-    ))}
-    {/* sarovar reflection */}
-    <ellipse cx="200" cy="288" rx="100" ry="8" fill="#5a98aa" opacity=".3"/>
-    {/* marigold garlands */}
-    <path d="M100,80 Q200,50 300,80" fill="none" stroke="#f5a623" strokeWidth="4" opacity=".7" strokeDasharray="4 3"/>
-    {/* IK Onkar symbol */}
-    <text x="200" y="52" textAnchor="middle" fill={GOLD} fontSize="22" fontWeight="bold" opacity=".8">ੴ</text>
-  </svg>
-);
+/* ════════════════════════════════════════════════════
+   8. RSVP
+════════════════════════════════════════════════════ */
+function RSVP() {
+  const [form,setForm]=useState({name:"",phone:"",attend:"",days:"",guests:"1",kids:"0",note:""});
+  const [done,setDone]=useState(false);
+  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
 
-const SangeetIllus = (
-  <svg viewBox="0 0 400 300" style={{width:"100%",height:"100%"}}>
-    <defs>
-      <radialGradient id="sangG" cx="50%" cy="30%" r="60%">
-        <stop offset="0%" stopColor="#1a0033"/><stop offset="100%" stopColor="#050010"/>
-      </radialGradient>
-    </defs>
-    <rect width="400" height="300" fill="url(#sangG)"/>
-    {/* rose canopy */}
-    <rect width="400" height="32" fill="#0d1f0d" opacity=".9"/>
-    {[10,50,90,130,170,210,250,290,330,370].map((x,i)=>(
-      <text key={i} x={x} y={26} fontSize="20" fill={i%2===0?"#c0392b":"#e74c3c"}>🌹</text>
-    ))}
-    {/* crystal chandeliers */}
-    {[80,200,320].map((x,i)=>(
-      <g key={i}>
-        <line x1={x} y1={0} x2={x} y2={32} stroke={GOLD} strokeWidth="1.5"/>
-        <ellipse cx={x} cy={42} rx={22} ry={10} fill="#c9a227" opacity=".75"/>
-        {[-14,-7,0,7,14].map((dx,j)=>(
-          <g key={j}>
-            <line x1={x+dx} y1={42} x2={x+dx} y2={62+j} stroke={GOLD} strokeWidth=".8"/>
-            <ellipse cx={x+dx} cy={64+j} rx={3} ry={4.5} fill="#b8dce8" opacity=".8"/>
-            <circle cx={x+dx} cy={63+j} r={1.5} fill="white" opacity=".6"/>
-          </g>
-        ))}
-      </g>
-    ))}
-    {/* dance floor */}
-    <rect y="230" width="400" height="70" fill="#0a0015"/>
-    {Array.from({length:5}).map((_,i)=>Array.from({length:9}).map((_,j)=>(
-      <rect key={`${i}${j}`} x={j*45} y={230+i*14} width={45} height={14}
-        fill={(i+j)%2===0?"rgba(255,255,255,.04)":"rgba(0,0,0,.4)"}/>
-    )))}
-    {/* gold arch frames */}
-    {[80,200,320].map((x,i)=>(
-      <g key={i}>
-        <path d={`M${x-50},300 Q${x},120 ${x+50},300`} fill="none" stroke={GOLD} strokeWidth="1.5" opacity=".45"/>
-        {/* crystal drops in arch */}
-        {[-20,-10,0,10,20].map((dx,j)=>(
-          <line key={j} x1={x+dx} y1={70+j*5} x2={x+dx} y2={90+j*5} stroke={GOLD} strokeWidth=".8" opacity=".4"/>
-        ))}
-      </g>
-    ))}
-    {/* rose walls left/right */}
-    {[0,370].map((x,si)=>(
-      <g key={si}>
-        {[80,120,160,200,240].map((y,i)=>(
-          <text key={i} x={x} y={y} fontSize="18" fill={i%2===0?"#c0392b":"#e74c3c"} opacity=".9">🌹</text>
-        ))}
-      </g>
-    ))}
-    {/* dancing couple */}
-    <g transform="translate(154,130)">
-      {/* groom */}
-      <circle cx={14} cy={6} r={10} fill="#0d0d0d"/>
-      <rect x={6} y={16} width={16} height={42} fill="#0d0d0d" rx={2}/>
-      <rect x={4} y={58} width={7} height={28} fill="#0d0d0d"/>
-      <rect x={13} y={58} width={7} height={28} fill="#0d0d0d"/>
-      {/* arm up */}
-      <line x1={22} y1={22} x2={40} y2={8} stroke="#0d0d0d" strokeWidth="5" strokeLinecap="round"/>
-      <circle cx={42} cy={6} r={4} fill="#0d0d0d"/>
-    </g>
-    <g transform="translate(192,136)">
-      {/* bride */}
-      <circle cx={10} cy={5} r={8} fill="#2c1810"/>
-      <path d="M-6,13 Q10,18 26,13 L30,65 Q10,72 -10,65 Z" fill={GOLD} opacity=".88"/>
-      <path d="M-6,13 Q10,18 26,13 Q22,30 10,24 Q-2,30 -6,13Z" fill="#f5d16a" opacity=".7"/>
-      {/* flowing skirt */}
-      <path d="M-10,65 Q10,80 30,65 Q40,90 10,100 Q-20,90 -10,65Z" fill={GOLD} opacity=".6"/>
-      <rect x={2} y={65} width={7} height={28} fill="#b8950a"/>
-      <rect x={11} y={65} width={7} height={28} fill="#b8950a"/>
-    </g>
-    {/* sparkles */}
-    {[[30,80],[360,90],[60,150],[340,160],[100,200],[300,195]].map(([x,y],i)=>(
-      <text key={i} x={x} y={y} fontSize="10" fill={GOLDF} opacity={.5+i*.06}>✦</text>
-    ))}
-    <text x="200" y="225" textAnchor="middle" fontFamily="'Great Vibes',cursive" fill={GOLD} fontSize="16">#NeeSHKwalaLove</text>
-  </svg>
-);
+  const inp = {
+    width:"100%", padding:"12px 14px",
+    border:"1px solid #e5e5e5", borderRadius:8,
+    fontSize:14, background:"#fafafa",
+    outline:"none", color:"#1a1a1a", marginTop:6,
+    fontFamily:LT, transition:"border .2s",
+  };
+  const lbl = {
+    fontFamily:LT, fontSize:13.5, color:"#333",
+    display:"block", marginTop:20, fontWeight:500,
+  };
 
-const AnandKarajIllus = (
-  <svg viewBox="0 0 400 300" style={{width:"100%",height:"100%"}}>
-    <defs>
-      <linearGradient id="akG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#0d1b3e"/><stop offset="60%" stopColor="#1a3060"/><stop offset="100%" stopColor="#0a0f2a"/>
-      </linearGradient>
-    </defs>
-    <rect width="400" height="300" fill="url(#akG)"/>
-    {/* stars */}
-    {[[30,20],[80,15],[150,25],[220,10],[290,20],[350,15],[60,50],[180,45],[310,55],[40,90],[350,80]].map(([x,y],i)=>(
-      <circle key={i} cx={x} cy={y} r={1.5} fill="white" opacity={.5+.05*i}/>
-    ))}
-    {/* golden chandeliers / diyas */}
-    {[60,130,200,270,340].map((x,i)=>(
-      <g key={i}>
-        <ellipse cx={x} cy={22} rx={16} ry={8} fill="#c9a227" opacity=".7"/>
-        {[-8,-3,0,3,8].map((dx,j)=>(
-          <g key={j}>
-            <line x1={x+dx} y1={22} x2={x+dx} y2={38} stroke={GOLD} strokeWidth=".8"/>
-            <ellipse cx={x+dx} cy={40} rx={3} ry={4} fill="#ffb347" opacity=".9"/>
-            <circle cx={x+dx} cy={38} r={1.5} fill="#fff7" opacity=".8"/>
-          </g>
-        ))}
-      </g>
-    ))}
-    {/* hanging marigold strings */}
-    {[50,100,150,200,250,300,350].map((x,i)=>(
-      <path key={i} d={`M${x-20},0 Q${x},25 ${x+20},0`} fill="none" stroke="#f5a623" strokeWidth="2" opacity=".6"/>
-    ))}
-    {/* Palace/Gurudwara silhouette lit up */}
-    <rect x="80" y="120" width="240" height="150" fill="#1e2d50" opacity=".95"/>
-    {/* main dome lit */}
-    <ellipse cx="200" cy="120" rx="70" ry="55" fill="#243260"/>
-    <ellipse cx="200" cy="120" rx="54" ry="42" fill="#2e3e70"/>
-    <circle cx="200" cy="120" r="20" fill="#f5a623" opacity=".3"/>
-    <line x1="200" y1="65" x2="200" y2="84" stroke={GOLD} strokeWidth="3"/>
-    <circle cx="200" cy="63" r="7" fill={GOLD}/>
-    {/* lit windows */}
-    {[105,145,185,225,265,295].map((x,i)=>(
-      <rect key={i} x={x} y={155} width={18} height={28} rx={9}
-        fill="#f5a623" opacity={.35+.1*(i%2)}/>
-    ))}
-    {/* side towers */}
-    {[100,300].map((x,i)=>(
-      <g key={i}>
-        <rect x={x-14} y={140} width={28} height={120} fill="#1e2d50"/>
-        <ellipse cx={x} cy={140} rx={18} ry={22} fill="#243260"/>
-        <circle cx={x} cy={140} r={8} fill="#f5a623" opacity=".25"/>
-        <line x1={x} y1={118} x2={x} y2={130} stroke={GOLD} strokeWidth="2"/>
-        <circle cx={x} cy={116} r={4} fill={GOLD}/>
-      </g>
-    ))}
-    {/* sarovar reflection */}
-    <ellipse cx="200" cy="285" rx="130" ry="14" fill="#1a3060" opacity=".8"/>
-    <ellipse cx="200" cy="285" rx="100" ry="8" fill="#c9a227" opacity=".15"/>
-    {/* sky lanterns floating */}
-    {[[100,170],[160,150],[240,160],[310,175],[70,200],[340,195]].map(([x,y],i)=>(
-      <g key={i} transform={`translate(${x},${y})`}>
-        <ellipse cx={0} cy={0} rx={7} ry={10} fill="#f5a623" opacity=".7"/>
-        <ellipse cx={0} cy={-5} rx={5} ry={4} fill="#ffcc44" opacity=".6"/>
-        <line x1={0} y1={10} x2={0} y2={16} stroke="#f5a623" strokeWidth=".8" opacity=".5"/>
-      </g>
-    ))}
-    {/* bride & groom silhouette */}
-    <g transform="translate(166,200)">
-      {/* groom */}
-      <circle cx={10} cy={4} r={8} fill="#2c1810"/>
-      <rect x={3} y={12} width={14} height={38} fill="#8b1a1a" rx={2}/>
-      <rect x={2} y={50} width={6} height={22} fill="#6a1414"/>
-      <rect x={9} y={50} width={6} height={22} fill="#6a1414"/>
-    </g>
-    <g transform="translate(192,204)">
-      {/* bride */}
-      <circle cx={10} cy={4} r={8} fill="#2c1810"/>
-      <path d="M0,12 Q10,16 20,12 L22,50 Q10,54 -2,50Z" fill="#8b0000" opacity=".9"/>
-      <path d="M-4,50 Q10,62 24,50 Q20,72 10,80 Q0,72 -4,50Z" fill="#6a0000" opacity=".8"/>
-    </g>
-    {/* IK Onkar */}
-    <text x="200" y="114" textAnchor="middle" fill={GOLDF} fontSize="20" opacity=".7">ੴ</text>
-  </svg>
-);
-
-/* venue photos (illustrated) */
-const VenueGurudwara = (
-  <svg viewBox="0 0 400 160" style={{width:"100%",height:"100%"}}>
-    <rect width="400" height="160" fill="#e8f0f8"/>
-    {[0,80,160,240,320].map((x,i)=>(
-      <g key={i}>
-        <rect x={x} y={0} width={80} height={160} fill={`hsl(${210+i*5},${30+i*5}%,${75+i*3}%)`}/>
-        <rect x={x+8} y={20} width={64} height={120} fill={`hsl(${210+i*5},${20+i*5}%,${85+i*2}%)`}/>
-        {[x+14,x+38].map((wx,wi)=>(
-          <rect key={wi} x={wx} y={35} width={20} height={30} rx={10}
-            fill={`hsl(${240},50%,${60-wi*5}%)`} opacity=".5"/>
-        ))}
-      </g>
-    ))}
-    <rect y={110} width={400} height={50} fill="#9ec8e8" opacity=".7"/>
-    <text x="200" y="148" textAnchor="middle" fill="rgba(255,255,255,.7)" fontSize="11" fontFamily="'Lato',sans-serif" letterSpacing="1">GURUDWARA</text>
-  </svg>
-);
-
-const VenueCorinthians = (
-  <svg viewBox="0 0 400 160" style={{width:"100%",height:"100%"}}>
-    <rect width="400" height="160" fill="#12003a"/>
-    {/* purple/pink lit banquet */}
-    <rect y="60" width="400" height="100" fill="#1a0050" opacity=".8"/>
-    {/* ceiling drapes */}
-    {[0,80,160,240,320].map((x,i)=>(
-      <path key={i} d={`M${x},0 Q${x+40},55 ${x+80},0`} fill="#6a0080" opacity=".7"/>
-    ))}
-    {/* chandeliers */}
-    {[80,200,320].map((x,i)=>(
-      <g key={i}>
-        <circle cx={x} cy={30} r={14} fill="#f0e080" opacity=".6"/>
-        <circle cx={x} cy={30} r={8} fill="#fff" opacity=".4"/>
-        {[-10,-5,0,5,10].map((dx,j)=>(
-          <line key={j} x1={x+dx} y1={44} x2={x+dx} y2={60} stroke="#f0c040" strokeWidth=".8" opacity=".7"/>
-        ))}
-      </g>
-    ))}
-    {/* tables */}
-    {[60,150,240,330].map((x,i)=>(
-      <g key={i}>
-        <ellipse cx={x} cy={130} rx={28} ry={8} fill="#3a0060" opacity=".9"/>
-        <rect x={x-4} y={95} width={8} height={35} fill="#2a0040"/>
-      </g>
-    ))}
-    {/* ambient glow */}
-    <ellipse cx="200" cy="100" rx="180" ry="60" fill="#c850c0" opacity=".1"/>
-    <text x="200" y="152" textAnchor="middle" fill="rgba(255,255,255,.5)" fontSize="11" fontFamily="'Lato',sans-serif" letterSpacing="1">THE IMPERIAL HALL · CORINTHIANS CLUB</text>
-  </svg>
-);
-
-const VenueHollywood = (
-  <svg viewBox="0 0 400 160" style={{width:"100%",height:"100%"}}>
-    <rect width="400" height="160" fill="#f5e8d0"/>
-    {/* Gurudwara facade */}
-    <rect x="80" y="20" width="240" height="130" fill="#e8d8b8"/>
-    <ellipse cx="200" cy="20" rx="55" ry="42" fill="#e0c898"/>
-    <ellipse cx="200" cy="20" rx="42" ry="32" fill="#ecd8a8"/>
-    <line x1="200" y1="-22" x2="200" y2="-8" stroke={GOLD} strokeWidth="3"/>
-    <circle cx="200" cy="-24" r="6" fill={GOLD}/>
-    {[115,285].map((x,i)=>(
-      <g key={i}>
-        <rect x={x-10} y={50} width={20} height={90} fill="#e0c898"/>
-        <ellipse cx={x} cy={50} rx={14} ry={18} fill="#ecd8a8"/>
-        <circle cx={x} cy={34} r={4} fill={GOLD}/>
-      </g>
-    ))}
-    {[130,170,200,230,260].map((x,i)=>(
-      <rect key={i} x={x} y={100} width={16} height={26} rx={8} fill="rgba(0,0,0,.18)"/>
-    ))}
-    <rect x="185" y="118" width="30" height="42" rx="15" fill="rgba(0,0,0,.15)"/>
-    {/* green trees */}
-    {[20,55,325,360].map((x,i)=>(
-      <g key={i}><rect x={x-3} y={90} width={6} height={70} fill="#5a7a40"/>
-      <ellipse cx={x} cy={88} rx={20} ry={28} fill="#6a9a50"/></g>
-    ))}
-    <rect y="140" width="400" height="20" fill="#7ab870" opacity=".6"/>
-    <text x="200" y="156" textAnchor="middle" fill="rgba(255,255,255,.7)" fontSize="11" fontFamily="'Lato',sans-serif" letterSpacing="1">HOLLYWOOD GURUDWARA · PUNE</text>
-  </svg>
-);
-
-const EVENTS = [
-  {
-    title:"Samapti Sri Akhand Path Sahib Ji",
-    day:"THURS", date:"04", month:"June", year:"2026",
-    times:["12:00 PM – 1:30 PM","(Followed by Preeti Bhoj)"],
-    venue:"Gurudwara Sri Guru Tegh Bahadur Langar Sahib, Chh. Sambhajinagar, A'bad",
-    mapsUrl:"https://maps.google.com",
-    illustration: AkhandPathIllus,
-    venuePhoto: VenueGurudwara,
-  },
-  {
-    title:"Sangeet Night",
-    day:"TUES", date:"09", month:"June", year:"2026",
-    times:["8:30 PM Onwards","(Followed by Cocktail & Dinner)"],
-    venue:"The Imperial Hall, Corinthians Club, Pune",
-    mapsUrl:"https://maps.google.com",
-    illustration: SangeetIllus,
-    venuePhoto: VenueCorinthians,
-  },
-  {
-    title:"Anand Karaj",
-    day:"WED", date:"10", month:"June", year:"2026",
-    times:["Baraat Swagat : 12:00 PM","Phere : Taaron Ki Chhaon Mein • 1:00 PM","(Followed by Lunch)"],
-    venue:"Gurudwara Guru Nanak Darbar Camp, Pune\n(Hollywood Gurudwara)",
-    mapsUrl:"https://maps.google.com",
-    illustration: AnandKarajIllus,
-    venuePhoto: VenueHollywood,
-  },
-];
-
-/* ══════════════════════════════════════════════════════
-   DIVIDER
-══════════════════════════════════════════════════════ */
-function Divider() {
-  return (
-    <div style={{display:"flex",alignItems:"center",gap:12,padding:"4px 28px",margin:"0 20px"}}>
-      <div style={{flex:1,height:1,background:"#e0e0e0"}}/>
+  if(done) return (
+    <div style={{padding:"72px 28px",textAlign:"center",background:"#fff"}}>
+      <div style={{fontSize:52,marginBottom:12}}>🎉</div>
+      <h3 style={{fontFamily:GV,fontSize:52,color:"#2d5016",marginBottom:8}}>Thank You!</h3>
+      <p style={{fontFamily:CG,fontSize:15,color:MUTED,lineHeight:1.8}}>
+        We've received your RSVP.<br/>Can't wait to celebrate with you!
+      </p>
+      <p style={{fontFamily:GV,fontSize:28,color:RED,marginTop:18}}>#NeeSHKwalaLove</p>
     </div>
   );
-}
-
-/* ══════════════════════════════════════════════════════
-   RSVP FORM
-══════════════════════════════════════════════════════ */
-function RSVPSection() {
-  const [form, setForm] = useState({
-    name:"", phone:"", attending:"", days:"", guests:"1", kids:"0", notes:"",
-  });
-  const [submitted, setSubmitted] = useState(false);
-
-  const set = (k,v) => setForm(f=>({...f,[k]:v}));
-
-  const inputStyle = {
-    width:"100%", padding:"11px 14px",
-    border:"1px solid #e0e0e0",
-    borderRadius:8, fontSize:14,
-    background:"#fafafa", outline:"none",
-    color:TEXT, marginTop:6,
-    fontFamily:"'Lato',sans-serif",
-    transition:"border .2s",
-  };
-  const labelStyle = {
-    ...serif, fontSize:14, color:TEXT, display:"block", marginTop:18,
-  };
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    setSubmitted(true);
-  }
-
-  if (submitted) {
-    return (
-      <div style={{
-        background:CREAM, padding:"60px 28px",
-        textAlign:"center",
-        borderTop:`3px solid ${GREEN}`,
-      }}>
-        <div style={{fontSize:48, marginBottom:12}}>🎉</div>
-        <h3 style={{...script, fontSize:44, color:GREEN, marginBottom:8}}>Thank You!</h3>
-        <p style={{...serif, fontSize:15, color:MUTED, lineHeight:1.8}}>
-          We've received your RSVP.<br/>
-          We can't wait to celebrate with you!
-        </p>
-        <p style={{...script, fontSize:28, color:RED, marginTop:16}}>#NeeSHKwalaLove</p>
-      </div>
-    );
-  }
 
   return (
-    <div style={{
-      background:CREAM,
-      padding:"48px 28px 60px",
-      borderTop:`3px solid ${RED}`,
-    }}>
-      <h2 style={{...script, fontSize:52, color:TEXT, textAlign:"center", lineHeight:1}}>
-        RSVP Kindly
-      </h2>
-      <div style={{width:50,height:1.5,background:RED,margin:"10px auto 20px"}}/>
-      <p style={{...serif, fontSize:14, color:MUTED, textAlign:"center", lineHeight:1.7, marginBottom:24}}>
+    <div style={{background:"#fff",padding:"52px 26px 64px",borderTop:"1px solid #f0f0f0"}}>
+      <h2 style={{
+        fontFamily:GV, fontSize:58, color:"#1a1a1a",
+        textAlign:"center", lineHeight:.95, marginBottom:12,
+      }}>RSVP Kindly</h2>
+      <div style={{width:50,height:1.5,background:"#ccc",margin:"0 auto 18px"}}/>
+      <p style={{
+        fontFamily:CG, fontSize:14.5, color:MUTED,
+        textAlign:"center", lineHeight:1.8, marginBottom:28,
+      }}>
         We eagerly await your confirmation<br/>to celebrate our union.
       </p>
 
-      <form onSubmit={handleSubmit} style={{maxWidth:400,margin:"0 auto"}}>
-        <label style={labelStyle}>Your Full Name <span style={{color:RED}}>*</span></label>
-        <input required style={inputStyle} value={form.name}
+      <form onSubmit={e=>{e.preventDefault();setDone(true);}}>
+        <label style={lbl}>Your Full Name <span style={{color:RED}}>*</span></label>
+        <input required style={inp} value={form.name}
           onChange={e=>set("name",e.target.value)} placeholder="Enter your full name"/>
 
-        <label style={labelStyle}>Phone Number <span style={{color:RED}}>*</span></label>
-        <input required type="tel" style={inputStyle} value={form.phone}
+        <label style={lbl}>Phone Number <span style={{color:RED}}>*</span></label>
+        <input required type="tel" style={inp} value={form.phone}
           onChange={e=>set("phone",e.target.value)} placeholder="+91 00000 00000"/>
 
-        <label style={labelStyle}>Will you be attending? <span style={{color:RED}}>*</span></label>
-        <select required style={{...inputStyle}} value={form.attending}
-          onChange={e=>set("attending",e.target.value)}>
+        <label style={lbl}>Will you be attending? <span style={{color:RED}}>*</span></label>
+        <select required style={inp} value={form.attend}
+          onChange={e=>set("attend",e.target.value)}>
           <option value="">Please Select</option>
-          <option value="yes">Yes, I'll be there!</option>
+          <option value="yes">Yes, I'll be there! 🎉</option>
           <option value="no">Unfortunately, no</option>
           <option value="maybe">Maybe</option>
         </select>
 
-        <label style={labelStyle}>Which day(s) will you attend?</label>
-        <select style={{...inputStyle}} value={form.days}
+        <label style={lbl}>Which day(s) will you attend?</label>
+        <select style={inp} value={form.days}
           onChange={e=>set("days",e.target.value)}>
           <option value="">Please Select</option>
-          <option value="day1">Day 1 – Akhand Path (4 June)</option>
-          <option value="day2">Day 2 – Sangeet (9 June)</option>
-          <option value="day3">Day 3 – Anand Karaj (10 June)</option>
+          <option value="d1">Day 1 – Akhand Path (4 June)</option>
+          <option value="d2">Day 2 – Sangeet Night (9 June)</option>
+          <option value="d3">Day 3 – Anand Karaj (10 June)</option>
           <option value="all">All Days</option>
         </select>
 
-        <label style={labelStyle}>Number of Guests (including yourself) <span style={{color:RED}}>*</span></label>
-        <input required type="number" min="1" max="20" style={inputStyle} value={form.guests}
+        <label style={lbl}>Number of Guests (including yourself) <span style={{color:RED}}>*</span></label>
+        <input required type="number" min="1" max="20" style={inp} value={form.guests}
           onChange={e=>set("guests",e.target.value)}/>
 
-        <label style={labelStyle}>Number of Kids Below 10</label>
-        <input type="number" min="0" max="10" style={inputStyle} value={form.kids}
+        <label style={lbl}>Number of Kids Below 10</label>
+        <input type="number" min="0" max="15" style={inp} value={form.kids}
           onChange={e=>set("kids",e.target.value)}/>
 
-        <label style={labelStyle}>Any Special Notes</label>
-        <textarea rows={3} style={{...inputStyle, resize:"vertical"}} value={form.notes}
-          onChange={e=>set("notes",e.target.value)} placeholder="Dietary requirements, etc."/>
+        <label style={lbl}>Special Notes / Dietary Requirements</label>
+        <textarea rows={3} style={{...inp,resize:"vertical"}} value={form.note}
+          onChange={e=>set("note",e.target.value)} placeholder="Any dietary requirements…"/>
 
         <button type="submit" style={{
           width:"100%", marginTop:28,
           background:RED, color:"#fff",
           border:"none", borderRadius:999,
-          padding:"14px 0", fontSize:15,
-          ...playfair, letterSpacing:2,
-          cursor:"pointer",
-          boxShadow:`0 4px 20px ${RED}55`,
-          transition:"opacity .2s",
-        }}>
-          CONFIRM RSVP
-        </button>
+          padding:"15px 0",
+          fontFamily:PD, fontSize:15, letterSpacing:2.5,
+          cursor:"pointer", fontStyle:"italic",
+          boxShadow:`0 6px 24px ${RED}44`,
+          transition:"opacity .15s",
+        }}>CONFIRM RSVP</button>
       </form>
+
+      <style>{`
+        input:focus,select:focus,textarea:focus{
+          border-color:${RED}!important;
+          box-shadow:0 0 0 3px rgba(192,57,43,.08);
+          background:#fff!important;
+        }
+        button[type=submit]:hover{opacity:.88}
+      `}</style>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════
    FOOTER
-══════════════════════════════════════════════════════ */
+════════════════════════════════════════════════════ */
 function Footer() {
   return (
     <div style={{
-      background:RED, color:"rgba(255,255,255,.85)",
-      textAlign:"center", padding:"32px 24px 40px",
+      background:RED, color:"#fff",
+      textAlign:"center", padding:"36px 24px 48px",
     }}>
-      <p style={{...script, fontSize:38, color:"#fff"}}>Kawalpreet &amp; Avneesh</p>
-      <p style={{...serif, fontSize:12, letterSpacing:2, marginTop:4, opacity:.7}}>WEDNESDAY · 10 JUNE 2026</p>
-      <div style={{width:40,height:1,background:"rgba(255,255,255,.3)",margin:"12px auto"}}/>
-      <p style={{...script, fontSize:22, color:GOLDF, marginBottom:4}}>#NeeSHKwalaLove</p>
-      <p style={{fontSize:11, opacity:.5, marginTop:12, letterSpacing:1}}>
+      <p style={{fontFamily:GV,fontSize:42,color:"#fff",marginBottom:4}}>
+        Kawalpreet &amp; Avneesh
+      </p>
+      <p style={{fontFamily:LT,fontSize:11,letterSpacing:3,opacity:.65,marginBottom:16}}>
+        WEDNESDAY · 10 JUNE 2026
+      </p>
+      <div style={{width:40,height:1,background:"rgba(255,255,255,.3)",margin:"0 auto 14px"}}/>
+      <p style={{fontFamily:GV,fontSize:26,color:"#f5d16a"}}>#NeeSHKwalaLove</p>
+      <p style={{fontFamily:LT,fontSize:10,letterSpacing:1.5,opacity:.45,marginTop:14}}>
         WITH LOVE FROM THE MUCHAL FAMILY
       </p>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════
-   APP ROOT
-══════════════════════════════════════════════════════ */
-export default function App() {
-  const [revealed, setRevealed] = useState(false);
-  const [showCard, setShowCard] = useState(false);
+/* ════════════════════════════════════════════════════
+   ROOT APP
+════════════════════════════════════════════════════ */
+function Divider() {
+  return <div style={{height:1,background:"#eeeeee",margin:"0 24px"}}/>;
+}
 
-  function handleReveal() {
-    setShowCard(true);
-    setTimeout(() => setRevealed(true), 1400);
-  }
+export default function App() {
+  const [phase,setPhase]=useState("cover"); // cover | card | site
+
+  const handleOpen = useCallback(()=>{
+    setPhase("card");
+    setTimeout(()=>setPhase("site"),1200);
+  },[]);
 
   return (
-    <div style={{maxWidth:480, margin:"0 auto", position:"relative", minHeight:"100vh"}}>
-      {/* envelope overlay */}
-      {!revealed && (
-        <EnvelopeCover onReveal={handleReveal}/>
-      )}
+    <div style={{position:"relative",minHeight:"100vh",background:"#fff",maxWidth:480,margin:"0 auto"}}>
+      {/* envelope */}
+      {phase==="cover" && <EnvelopeCover onOpen={handleOpen}/>}
 
-      {/* white inner card — briefly shows between envelope and main site */}
-      {showCard && !revealed && (
-        <div style={{
-          position:"fixed",inset:0,zIndex:40,
-          background:"#fff",
-          display:"flex",flexDirection:"column",
-          alignItems:"center",justifyContent:"center",
-          animation:"fadeIn .4s ease",
-          maxWidth:480,margin:"0 auto",
-        }}>
+      {/* brief inner card flash */}
+      {phase==="card" && (
+        <div style={{animation:"fadeIn .35s ease"}}>
           <InnerCard/>
         </div>
       )}
 
-      {/* main scrollable content */}
-      {revealed && (
-        <div style={{animation:"fadeIn .6s ease"}}>
+      {/* full site */}
+      {phase==="site" && (
+        <div style={{animation:"fadeIn .5s ease"}}>
           <InnerCard/>
-          <HeroSection/>
+          <Hero/>
           <Gallery/>
           <CelebrationHeader/>
-          <EventCard dayNum={1} event={EVENTS[0]}/>
+          <EventCard ev={EVENTS[0]}/>
           <Divider/>
-          <EventCard dayNum={2} event={EVENTS[1]}/>
+          <EventCard ev={EVENTS[1]}/>
           <Divider/>
-          <EventCard dayNum={3} event={EVENTS[2]}/>
+          <EventCard ev={EVENTS[2]}/>
           <Divider/>
-          <RSVPSection/>
+          <RSVP/>
           <Footer/>
         </div>
       )}
 
       <style>{`
-        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-        @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
-        input:focus, select:focus, textarea:focus {
-          border-color: #c0392b !important;
-          box-shadow: 0 0 0 3px rgba(192,57,43,.1);
-        }
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
       `}</style>
     </div>
   );
